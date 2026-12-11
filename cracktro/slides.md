@@ -246,16 +246,32 @@ automation, shipping, tests, CI, deploy, safety, pull requests
 
 #### Summary
 
-Work on the collection lands through small reviewed pull requests from one maintainer and a coding agent.
+The collection arrived through a dozen small pull requests, nearly all merged and mostly written by the maintainer, with one from the Copilot coding agent; the issue tracker stayed empty and no agentic workflows run in the repository.
 
 #### Keywords
 
-repository activity, pull requests, coding agent, maintainer, merged, issues
+pull requests, merged, open, Copilot coding agent, Copilot cloud agent, maintainer, issues, agentic workflows, unit chart, repository activity, measured
 
 #### Captions
 
-- Who built all of this?
-- One maintainer and a coding agent, through small pull requests.
+- Host: Four apps and a pile of tooling. How did all of that actually land?
+- Builder: Twelve pull requests, each one small enough to review in a sitting.
+- Host: And did they all make it in?
+- Builder: Eleven merged. One is still sitting open.
+- Host: Who wrote them, just you?
+- Builder: Mostly. One came from the Copilot coding agent, and its runs both went green.
+- Host: So where are the bug reports?
+- Builder: There aren't any yet. No issues, and no agentic workflows running here either.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: part-to-whole, comparison
+narrative-pattern: accumulation
+techniques: unit-chart
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: pictograms, direct-labels, annotation
 
 ### Every app deploys on its own {#app-contract}
 
