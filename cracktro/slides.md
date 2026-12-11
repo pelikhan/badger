@@ -400,15 +400,33 @@ devices: highlight, direct-labels, annotation, evidence-drill
 
 ### Where agents fit next {#finale}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
-The gaps left by manual checks become proposals for agentic workflows, written as WHEN/DO rules.
+The gaps still walked by hand (tests only on push, hardware checks, a deploy checklist missing an app, no issue triage) become WHEN/DO proposals for agentic workflows, while ticking the checklist on a real badge stays human.
 
 #### Keywords
 
-finale, agentic workflows, proposals, WHEN/DO, next steps
+finale, agentic workflows, proposals, WHEN/DO, MicroCode tiles, scheduled tests, hardware checklist, deploy checklist, Tiny Inference, issue triage, next steps, badge boot
 
 #### Captions
 
-- So where would agents help next?
-- Right in the gaps: each one becomes a WHEN-something, DO-something rule.
+- Host: So where would agents help next?
+- Builder: Right in the gaps. The tests only run when someone pushes, so a weekly rule could keep all 176 running.
+- Host: And the checks on a real badge?
+- Builder: No runner can do those. But when a pull request touches an app, an agent could post that app's checklist.
+- Host: Anything already slipping?
+- Builder: The deploy checklist forgot Tiny Inference. A rule could notice a new app folder and open a fix.
+- Host: And when issues start arriving?
+- Builder: Another rule sorts them by app. These are proposals, though. The badge still boots to a checklist only a person can tick.
+
+#### Visualization
+
+slide-type: concept
+techniques: illustration, table
+composition: juxtaposed
+animation: progressive-reveal, staged-transition
+devices: direct-labels, annotation, pictograms
