@@ -281,16 +281,28 @@ illustrative
 
 #### Summary
 
-Each app ships as one self-contained folder, and the deployer turns away any folder that breaks the contract.
+Each app ships as one sealed folder with its own entry point and assets, and the deployer refuses any folder with a symlink, a reserved or unsafe name, no __init__.py or an icon.png before anything is copied.
 
 #### Keywords
 
-app contract, AGENTS.md, deploy_all.py, symlink, reserved names, icon.png, self-contained
+app contract, AGENTS.md, deploy_all.py, badge/apps, /system/apps, BADGER volume, symlink, reserved names, menu, startup, icon.png, __init__.py, self-contained apps, host tests
 
 #### Captions
 
-- What stops one app from breaking another?
-- Each app is a sealed folder, and the deployer rejects any that break the rules.
+- Four apps on one badge. What stops one of them from trampling another, or the launcher?
+- Each app travels as its own sealed crate: one folder, its own entry point, its own assets, nothing shared.
+- And who inspects the crates?
+- The deploy script, before it copies a single file. Call a folder menu, sneak in an icon.png or a symlink, and it gets sent straight back.
+- So the clean ones just walk across?
+- One at a time, into their own slot on the badge. And twelve host tests make sure those checks don't quietly go soft.
+
+#### Visualization
+
+slide-type: diagram
+techniques: flow-diagram, illustration
+composition: single
+animation: progressive-reveal, custom:travelling-crates
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### 176 tests run on every push {#tests-ci}
 
