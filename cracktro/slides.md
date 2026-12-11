@@ -103,35 +103,63 @@ illustrative
 
 #### Summary
 
-MicroCode lets anyone build a program on the badge itself with WHEN/DO icon tiles, offline.
+MicroCode puts an offline WHEN/DO icon editor on the badge itself: an event tile and a command tile make a rule, and five pages of up to eight rules live on the device with an autosaved draft and three save slots.
 
 #### Keywords
 
-MicroCode, WHEN/DO, tiles, rules, editor, sensors, offline programming
+MicroCode, WHEN/DO, tiles, rules, icon editor, offline programming, pages, save slots, draft, /state, sensors, shake, tilt, Examples, Tilt faces, Smiley buttons, 5x5 image, host tests
 
 #### Captions
 
-- Can you program the badge without a laptop?
-- Yes: pick a WHEN tile, add a DO tile, and the badge reacts.
+- Host: The story we just watched was written in code. Could I write code on the badge itself?
+- Builder: You can. MicroCode is a little editor built from icon tiles. A rule starts with WHEN, so pick an event, say a shake.
+- Host: And then the badge just knows what to do?
+- Builder: Not yet. You add DO tiles: show a picture, a smiley, once. Now shake it and the smiley appears.
+- Host: Can I change the trigger?
+- Builder: Swap one tile. Tilt left for a sad face, or press right. Those come straight from the built-in examples.
+- Host: How big can a program get?
+- Builder: Five pages, up to eight rules each. Edits autosave a draft and there are three save slots, all on the badge, no laptop.
+
+#### Visualization
+
+slide-type: code
+techniques: code-listing, illustration
+composition: juxtaposed
+animation: progressive-reveal, outcome-loop
+devices: direct-labels, annotation, highlight
 
 ### Badges sync without pairing {#quantum-diffusion}
 
 #### Notes
 
-illustrative
+illustrative: a simulated swarm of twelve badges running the app's firefly sync rule at half speed; convergence time on real badges was not measured.
 
 #### Summary
 
-Quantum Diffusion turns motion and touch into shockwaves, and nearby badges fall into a shared rhythm with no pairing.
+Quantum Diffusion turns motion and touch into shockwaves, and nearby badges fall into one shared pulse with no pairing: each flashes about every two seconds, beacons its phase over Bluetooth LE and nudges toward what it hears.
 
 #### Keywords
 
-Quantum Diffusion, firefly sync, Bluetooth LE, shockwaves, motion, touch, no pairing
+Quantum Diffusion, firefly sync, phase coupling, Bluetooth LE, BLE advertisements, beacons, shockwaves, motion, touch, no pairing, simulation
 
 #### Captions
 
-- What happens when several badges sit on one table?
-- Their pulses drift into one beat, with no pairing and no Wi-Fi.
+- Leave a dozen badges on one table. Do they ever talk to each other?
+- With this app, yes. Each flashes every two seconds, but they all start at their own moment.
+- So it's a mess of flashes. Who pairs with whom?
+- Nobody pairs. Each badge just shouts its phase over Bluetooth a few times a second.
+- And the others listen?
+- They nudge toward what they hear, a quarter of the gap at a time. A few beats later, it's one pulse.
+- And if I shake one?
+- You get your own little wave, and the shared beat carries on. This is a simulation; to see it for real, you need real badges.
+
+#### Visualization
+
+slide-type: diagram
+techniques: small-multiples, custom:phase-dial
+composition: juxtaposed
+animation: staged-transition, custom:convergence-simulation
+devices: annotation, direct-labels
 
 ### A 12,932-parameter poet {#tiny-inference}
 
