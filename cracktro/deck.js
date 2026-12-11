@@ -1,12 +1,25 @@
-// Minimal authoring skeleton: edit this file and the matching sections of the canonical slide list together.
-// Rerunning scaffold.mjs updates engine files but preserves this talk, even without --minimal.
+// Badger: four apps, one badge. Shared deck CSS, the slide kit, band headers, tours, themes, skins and sound.
+// Each slide lives in deck/<id>.js (CracktroDeck.slide) and is loaded by index.html before this file, in slide order.
+// Edit a slide's file and its slides.md section together; keep stable ids.
 (() => {
-  const TITLE = "badger";
+  const TITLE = "Badger: four apps, one badge";
+  const REPO = "pelikhan/badger";
   const css = `
-    .minimal { display: grid; align-content: center; gap: 36px; padding: 140px; color: #f0f6fc;
+    .bg-stub { display: grid; align-content: center; gap: 36px; padding: 140px 160px 180px; color: #e6edf3;
       font: 400 40px/1.4 var(--sans); }
-    .minimal h1, .minimal h2 { margin: 0; font: 700 100px/1.1 var(--display); }
-    .minimal p { margin: 0; max-width: 1400px; color: #c9d1d9; }
+    .bg-stub .kicker { color: var(--bg-accent, #8b949e); }
+    .bg-stub h2 { margin: 0; max-width: 1500px; font: 700 96px/1.08 var(--display); color: #f0f6fc; text-wrap: balance; }
+    .bg-stub-body { display: flex; align-items: center; gap: 28px; max-width: 1400px; padding: 36px 44px;
+      border: 2px dashed #30363d; border-radius: 20px; background: #0d1117b3; color: #8b949e; font: 500 32px/1.4 var(--mono); }
+    .bg-stub-body i { flex: none; width: 24px; height: 24px; background: var(--bg-accent, #8b949e); opacity: .7; }
+    .bg-lcd { position: relative; display: block; background: #04110a; border-radius: 6px; overflow: hidden;
+      box-shadow: inset 0 0 0 2px #0a2414, 0 0 60px #0fbf3e22; }
+    .bg-lcd canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+    .bg-lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(90deg, #00000059 1px, transparent 1px), linear-gradient(#00000059 1px, transparent 1px);
+      background-size: var(--px, 4px) var(--px, 4px); }
+    .bg-tag { display: inline-block; padding: 6px 14px; border: 1px solid #8b949e66; border-radius: 6px; color: #8b949e;
+      font: 600 20px/1 var(--mono); letter-spacing: .08em; white-space: nowrap; }
   `;
   // ---------- sound: Badger chiptune, 118 bpm C mixolydian (M to mute; starts muted) ----------
   // Band music is played on each slide change after the whoosh; tone, bell and pad follow the band's prog shift.
@@ -140,18 +153,100 @@
     },
   };
 
+
+  // ---------- band headers ----------
+  // group -> [visible header title, subtitle, pinned header id]. title, inspiration and finale are header-less solo rows.
+  const BANDS = {
+    product: ["Four tiny apps", "What can a 160x120 badge do with no network?", "four-tiny-apps"],
+    automation: ["Ship it safely", "How one maintainer and an agent keep four apps safe to ship", "ship-it-safely"],
+  };
+  const SOLO = { title: "Title", inspiration: "Inspiration", finale: "Finale" };
+
+  // ---------- tours ----------
+  // short lists content slide ids only (no band headers); full covers everything, solo rows included explicitly.
+  const TOURS = {
+    short: {
+      title: "Short tour",
+      summary: "The badge, one app in action, the breath, and how every push and deploy stays safe",
+      slides: ["title", "four-offline-apps", "microcode", "inspiration", "tests-ci", "safe-deploy", "finale"],
+    },
+    full: {
+      title: "Full tour",
+      summary: "Every slide: four tiny apps, then how they ship safely",
+      bands: ["title", "product", "inspiration", "automation", "finale"],
+    },
+  };
+
+  // ---------- slide kit ----------
+  // Merged into the services every deck/<id>.js build() receives. Keep it to small shared parts, never whole slides.
+  // The four apps, as named in README.md ## Apps and badge/apps/<dir>/.
+  const APPS = [
+    { id: "factory-mindset", dir: "factory_mindset", name: "Factory Mindset" },
+    { id: "microcode", dir: "microcode", name: "MicroCode" },
+    { id: "quantum-diffusion", dir: "quantum_diffusion", name: "Quantum Diffusion" },
+    { id: "tiny-inference", dir: "tiny_inference", name: "Tiny Inference" },
+  ];
+  // A 3x5 pixel font for badge-screen text (uppercase, digits and a little punctuation): five 3-pixel rows per glyph.
+  const GLYPHS = {
+    A: ".#. #.# ### #.# #.#", B: "##. #.# ##. #.# ##.", C: ".## #.. #.. #.. .##", D: "##. #.# #.# #.# ##.",
+    E: "### #.. ##. #.. ###", F: "### #.. ##. #.. #..", G: ".## #.. #.# #.# .##", H: "#.# #.# ### #.# #.#",
+    I: "### .#. .#. .#. ###", J: "..# ..# ..# #.# .#.", K: "#.# #.# ##. #.# #.#", L: "#.. #.. #.. #.. ###",
+    M: "#.# ### ### #.# #.#", N: "##. #.# #.# #.# #.#", O: ".#. #.# #.# #.# .#.", P: "##. #.# ##. #.. #..",
+    Q: ".#. #.# #.# ##. .##", R: "##. #.# ##. #.# #.#", S: ".## #.. .#. ..# ##.", T: "### .#. .#. .#. .#.",
+    U: "#.# #.# #.# #.# ###", V: "#.# #.# #.# #.# .#.", W: "#.# #.# ### ### #.#", X: "#.# #.# .#. #.# #.#",
+    Y: "#.# #.# .#. .#. .#.", Z: "### ..# .#. #.. ###", "0": "### #.# #.# #.# ###", "1": ".#. ##. .#. .#. ###",
+    "2": "##. ..# .#. #.. ###", "3": "##. ..# .#. ..# ##.", "4": "#.# #.# ### ..# ..#", "5": "### #.. ##. ..# ##.",
+    "6": ".## #.. ### #.# ###", "7": "### ..# .#. .#. .#.", "8": "### #.# ### #.# ###", "9": "### #.# ### ..# ##.",
+    ".": "... ... ... ... .#.", ":": "... .#. ... .#. ...", "-": "... ... ### ... ...", ">": "#.. .#. ..# .#. #..",
+    "/": "..# ..# .#. #.. #..", "!": ".#. .#. .#. ... .#.", ",": "... ... ... .#. #..",
+  };
+  const glyph = c => (GLYPHS[c] || "").replace(/ /g, "");
+  const kit = ({ h }) => {
+    // A badge screen: a w x h canvas (default 160x120) scaled by `scale` with a pixel grid; draw on it from tick.
+    const lcd = ({ w = 160, h: ht = 120, scale = 4, label = "Badge screen" } = {}) => {
+      const canvas = h("canvas", { width: w, height: ht, "aria-hidden": "true" });
+      const el = h("div", { class: "bg-lcd", role: "img", "aria-label": label,
+        style: { width: `${w * scale}px`, height: `${ht * scale}px`, "--px": `${scale}px` } }, canvas);
+      const ctx = canvas.getContext("2d");
+      const rect = (x, y, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(x | 0, y | 0, rw | 0, rh | 0); };
+      const measure = (str, size = 1) => Math.max(0, String(str).length * 4 * size - size);
+      const text = (str, x, y, col, size = 1) => {
+        ctx.fillStyle = col;
+        [...String(str).toUpperCase()].forEach((c, i) => {
+          const g = glyph(c);
+          for (let p = 0; p < 15; p++) if (g[p] === "#") ctx.fillRect((x + i * 4 * size + (p % 3) * size) | 0, (y + ((p / 3) | 0) * size) | 0, size, size);
+        });
+      };
+      const center = (str, y, col, size = 1) => text(str, ((w - measure(str, size)) / 2) | 0, y, col, size);
+      const cls = col => rect(0, 0, w, ht, col);
+      return { el, canvas, ctx, w, h: ht, rect, text, center, measure, cls };
+    };
+    // Labels synthetic parts of a slide.
+    const illustrative = (text = "ILLUSTRATIVE") => h("span", { class: "bg-tag" }, text);
+    // Placeholder body for a slide its producer has not built yet; the deck still walks end to end.
+    const stub = ({ id, group, heading, kicker, notes }) => ({
+      id, group,
+      notes: notes || `What: ${heading}.\nWhy: Placeholder until this slide is produced.\nWhen: Skip past it in rehearsal.`,
+      el: h("section", { class: "slide bg-stub" },
+        h("div", { class: "kicker" }, kicker || REPO),
+        h("h2", {}, heading),
+        h("div", { class: "bg-stub-body" }, h("i", { "aria-hidden": "true" }), "Coming soon: this slide is being built.")),
+    });
+    return { TITLE, REPO, APPS, THEME, GREEN, TEAL, BLUE, BANDS, TOURS, SOUNDS, lcd, illustrative, stub };
+  };
   window.CracktroDeck.create({
-  scheme: "auto",
+    scheme: "auto",
     width: 1920,
     height: 1080,
     css,
-    // intro and story alias the placeholder slides' groups until the story's bands land.
-    themes: { ...THEME, intro: THEME.title, story: THEME.product },
+    kit,
+    themes: THEME,
     sound,
     skins: SKINS,
     skin: "badger",
-    // The runtime inserts this header before the first slide in the story band.
-    bands: { story: ["Your story", "Replace this band with your first chapter", "your-story"] },
+    bands: BANDS,
+    solo: SOLO,
+    tours: TOURS,
     last: "finale",
     type: {
       sans: '"Mona Sans", -apple-system, "Segoe UI", sans-serif',
@@ -163,25 +258,5 @@
     },
     captions: window.CracktroCaptions,
     voice: window.CracktroVoice,
-    slides: ({ h }) => [
-      {
-        id: "title",
-        group: "intro",
-        notes: "What: The title of this talk.\nWhy: Give the audience a clear starting point.\nWhen: Open your presentation here.",
-        el: h("section", { class: "slide minimal" }, h("h1", {}, TITLE), h("p", {}, "Your audience. Your story.")),
-      },
-      {
-        id: "first-idea",
-        group: "story",
-        notes: "What: Your first idea.\nWhy: Every slide should make one useful point.\nWhen: Replace this placeholder with your own content.",
-        el: h("section", { class: "slide minimal" }, h("h2", {}, "One clear idea"), h("p", {}, "Replace this with the first point you want your audience to remember.")),
-      },
-      {
-        id: "next-step",
-        group: "finale",
-        notes: "What: The audience's next step.\nWhy: End with a concrete action.\nWhen: Close the talk with your invitation.",
-        el: h("section", { class: "slide minimal" }, h("h2", {}, "What happens next?"), h("p", {}, "Give your audience one action to take.")),
-      },
-    ],
   });
 })();
