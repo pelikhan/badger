@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+.agents/skills/cracktro/
+.cracktro-work/
+_cracktro-site/
