@@ -36,3 +36,15 @@ ask your coding agent to follow these steps from the repository root:
 4. Read `.agents/skills/cracktro/SKILL.md`, `.agents/skills/cracktro/update.md`,
    then `.github/cracktro.md`. Follow `update.md`, with `release` as the
    current pin and `tag_name` as the target to review.
+
+## Look and credits
+
+The default `universe` skin follows the GitHub Universe 2026 brand: a pale
+grey-green canvas with hairline grid rules, Universe green and expanded Mona
+Sans display type. Press `T` to cycle skins (`badger` is the original dark
+look, also reachable with `?skin=badger`).
+
+The title slide photo, `assets/photos/universe-badge.jpg`, is the product
+image of the [GitHub Universe 2026 Hackable Badge](https://thegithubshop.com/products/github-universe-2026-hackable-badge)
+from the GitHub Shop, cropped and resized; the animated screen is drawn over
+the photo's display.

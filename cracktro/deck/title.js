@@ -2,7 +2,7 @@
 window.CracktroDeck.slide({
   id: "title",
   css: `
-    .bg-title { display: grid; grid-template-columns: minmax(0, 1fr) 720px; align-items: center; gap: 96px;
+    .bg-title { display: grid; grid-template-columns: minmax(0, 1fr) 648px; align-items: center; gap: 96px;
       padding: 0 140px 120px; overflow: hidden; }
     .bg-title-text { display: grid; gap: 34px; align-content: center; }
     .bg-title .kicker { color: #8cf2a6; text-transform: none; letter-spacing: .04em; font-size: 30px; }
@@ -14,21 +14,21 @@ window.CracktroDeck.slide({
     .bg-title-cue { margin: 0; color: #8b949e; font: 500 26px/1 var(--mono); }
     .active .bg-title-sub { animation: rise .9s cubic-bezier(.2,.9,.2,1) both 1.1s; }
     .active .bg-title-cue { animation: rise .9s cubic-bezier(.2,.9,.2,1) both 1.5s; }
-    .bg-title-board { position: relative; justify-self: center; padding: 64px 40px 44px; border-radius: 40px;
-      background: linear-gradient(160deg, #10241a, #08140e); box-shadow: 0 0 0 2px #1e4630, 0 40px 120px #000a; }
-    .bg-title-slot { position: absolute; top: 22px; left: 50%; width: 120px; height: 18px; margin-left: -60px;
-      border-radius: 9px; background: #04110a; box-shadow: inset 0 0 0 2px #1e4630; }
-    .bg-title-keys { display: flex; justify-content: center; gap: 36px; margin-top: 30px; }
-    .bg-title-keys i { width: 34px; height: 34px; border-radius: 50%; background: #1e4630; box-shadow: inset 0 -4px 0 #0b1f14; }
-    .active .bg-title-board { animation: rise 1s cubic-bezier(.2,.9,.2,1) both .05s; }
+    .bg-title-photo { position: relative; justify-self: center; width: 648px; height: 864px; margin: 0;
+      border-radius: 28px; overflow: hidden; box-shadow: 0 30px 90px #0000004d; }
+    .bg-title-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    /* The photo's screen sits at (208, 621), 294x223 in the 720x960 source; the animated screen covers it. */
+    .bg-title-photo .bg-lcd { position: absolute; left: 28.89%; top: 64.69%; width: 40.83% !important; height: 23.23% !important;
+      border-radius: 3px; box-shadow: none; }
+    .active .bg-title-photo { animation: rise 1s cubic-bezier(.2,.9,.2,1) both .05s; }
     @media (prefers-reduced-motion: reduce) {
-      .active.bg-title h1 .ch, .active .bg-title-sub, .active .bg-title-cue, .active .bg-title-board { animation: none; }
+      .active.bg-title h1 .ch, .active .bg-title-sub, .active .bg-title-cue, .active .bg-title-photo { animation: none; }
     }
   `,
   build: ({ h, letters, resetIndex, lcd, APPS, REPO, sound }) => {
     resetIndex();
     const BG = "#04110a", FG = "#5fed83", MID = "#0fbf3e", DIM = "#0a4a22";
-    const scr = lcd({ label: "A badge screen boots, then shows Factory Mindset, MicroCode, Quantum Diffusion and Tiny Inference in turn, and rests on a launcher listing all four." });
+    const scr = lcd({ scale: 1.65, label: "A badge screen boots, then shows Factory Mindset, MicroCode, Quantum Diffusion and Tiny Inference in turn, and rests on a launcher listing all four." });
     const { rect, text, center, cls, w: W, h: H } = scr;
     const BOOT = 1600, APP = 1000, MENU = 2400, CYCLE = APPS.length * APP + MENU, END = BOOT + 3 * CYCLE - 1;
     const words = APPS.map(a => a.name.toUpperCase().split(" "));
@@ -99,10 +99,10 @@ window.CracktroDeck.slide({
             letters("Badger:", "l-grad"), letters("four apps,", "l-grad"), letters("one badge", "l-grad")),
           h("p", { class: "bg-title-sub" }, "A conference badge, ", h("em", {}, "four offline apps"), ", tested on every push and deployed with care."),
           h("p", { class: "bg-title-cue" }, "Press → to start")),
-        h("div", { class: "bg-title-board" },
-          h("i", { class: "bg-title-slot", "aria-hidden": "true" }),
-          scr.el,
-          h("div", { class: "bg-title-keys", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i"), h("i")))),
+        h("figure", { class: "bg-title-photo" },
+          h("img", { src: "./assets/photos/universe-badge.jpg", width: 720, height: 960, decoding: "async",
+            alt: "The GitHub Universe 2026 hackable badge: a purple board with a pixel-art Mona, a direction pad and a colour screen below." }),
+          scr.el)),
       enter() {
         start = window.CracktroDeck.now(); shown = -1;
         if (window.CracktroDeck.reducedMotion()) finish();

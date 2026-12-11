@@ -9,11 +9,11 @@ they are listed here with a Summary starting `Band header (<band>):`. Each slide
 
 #### Summary
 
-A badge boots and flicks through four offline MicroPython apps built for the GitHub Universe 2026 badge: a story, a code editor, a physics toy and a poet.
+A photo of the GitHub Universe 2026 hackable badge whose screen boots and flicks through four offline MicroPython apps built for it: a story, a code editor, a physics toy and a poet.
 
 #### Keywords
 
-title, pelikhan/badger, GitHub Universe 2026 badge, MicroPython, offline apps, Factory Mindset, MicroCode, Quantum Diffusion, Tiny Inference
+title, pelikhan/badger, GitHub Universe 2026 badge, hackable badge photo, MicroPython, offline apps, Factory Mindset, MicroCode, Quantum Diffusion, Tiny Inference
 
 #### Captions
 

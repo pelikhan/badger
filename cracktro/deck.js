@@ -131,8 +131,27 @@
   };
 
   // ---------- skins ----------
-  // Data-only looks: T / Shift+T cycle them, ?skin=<name> picks one (theme.md). badger is the default.
+  // Data-only looks: T / Shift+T cycle them, ?skin=<name> picks one (theme.md). universe is the default.
+  // universe follows the GitHub Universe 2026 site: a flat pale grey-green canvas with hairline panel rules, Universe
+  // green (#08872b, darkened to #077726 for 4.5:1 text), and expanded Mona Sans for display type (brand.md reserves
+  // other widths for events such as Universe). Forced light, so slide colours are mirrored by the runtime.
   const SKINS = {
+    universe: {
+      title: "Universe",
+      summary: "GitHub Universe 2026: pale canvas, hairline grid, Universe green and expanded Mona Sans",
+      scheme: "light",
+      light: {
+        base: [232, 236, 234], pattern: "grid", ang: 0, cell: 96, grid: [31, 35, 40, 0.05, 0.1],
+        glow: 0, drift: 0,
+      },
+      tokens: { "--ui-accent": "#077726", "--ui-bg": "#f2f5f3e6", "--ui-line": "#c3cbc6" },
+      loader: { "--ld-bg": "#e8ecea", "--ld-fg": "#1f2328", "--ld-muted": "#59636e", "--ld-accent": "#077726", "--ld-track": "#1f232826" },
+      type: {
+        display: '"Mona Sans Expanded", "Mona Sans", -apple-system, "Segoe UI", sans-serif',
+        faces: [{ family: "Mona Sans Expanded", src: 'url("fonts/MonaSansVF.woff2") format("woff2")', weight: "200 900", stretch: "125%", display: "block" }],
+      },
+      sound: { echo: 0.5, volume: 0.7 },
+    },
     badger: {
       title: "Badger",
       summary: "badge-pixel grids, teal LCD glow and a quiet chiptune",
@@ -243,7 +262,7 @@
     themes: THEME,
     sound,
     skins: SKINS,
-    skin: "badger",
+    skin: "universe",
     bands: BANDS,
     solo: SOLO,
     tours: TOURS,
