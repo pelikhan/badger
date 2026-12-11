@@ -58,6 +58,46 @@ Badger collection, badge/apps, offline apps, launcher, MicroPython, HIRES, 160x1
 - So what do they need from the outside world?
 - Nothing to download and no credentials. Only Quantum Diffusion reaches out, and just to badges sitting next to it.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "The stock launcher is the hub; each app is one folder under badge/apps that lands in /system/apps/<name> on the badge. The launcher drawing is illustrative."
+  },
+  {
+    "type": "table",
+    "caption": "What each app needs",
+    "columns": [
+      "App",
+      "Screen",
+      "Network"
+    ],
+    "rows": [
+      [
+        "Factory Mindset",
+        "320×240 HIRES",
+        "No Wi-Fi, no downloads"
+      ],
+      [
+        "MicroCode",
+        "320×240 HIRES",
+        "No Wi-Fi, no downloads"
+      ],
+      [
+        "Quantum Diffusion",
+        "320×240 HIRES",
+        "No Wi-Fi; Bluetooth LE to nearby badges"
+      ],
+      [
+        "Tiny Inference",
+        "160×120 default",
+        "No Wi-Fi, no downloads"
+      ]
+    ]
+  }
+]
+
 #### Visualization
 
 slide-type: diagram
@@ -86,6 +126,23 @@ Factory Mindset, story, scenes, flip-book, vector graphics, 320x240, HIRES, auto
 - Builder: Fifteen scenes, all drawn by code, no image files. One loop takes about ninety-three seconds.
 - Host: Can I drive it?
 - Builder: Right and left flip scenes and wrap around, select pauses. Go ahead, press one.
+
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "A flip-book strip shows the app's fifteen code-drawn scenes above an enlarged 320×240 badge screen; a playhead moves along a timeline of about 93 seconds per loop."
+  },
+  {
+    "type": "text",
+    "text": "The story opens on \"My laptop died. Programming changed.\", then shows the new setup one scene each: a phone, a cloud agent session and a pull request."
+  },
+  {
+    "type": "text",
+    "text": "On-slide LEFT and RIGHT buttons flip scenes and wrap around; SELECT pauses, as on the badge."
+  }
+]
 
 #### Visualization
 
@@ -120,6 +177,37 @@ MicroCode, WHEN/DO, tiles, rules, icon editor, offline programming, pages, save 
 - Host: How big can a program get?
 - Builder: Five pages, up to eight rules each. Edits autosave a draft and there are three save slots, all on the badge, no laptop.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "A rule is a WHEN event tile followed by DO command tiles. The slide builds rules from the app's built-in examples: shake to show a smiley once, tilt left for a sad face, or press right."
+  },
+  {
+    "type": "table",
+    "caption": "Program limits",
+    "columns": [
+      "Item",
+      "Limit"
+    ],
+    "rows": [
+      [
+        "Pages",
+        "5"
+      ],
+      [
+        "Rules per page",
+        "up to 8"
+      ],
+      [
+        "Save slots",
+        "3, plus an autosaved draft"
+      ]
+    ]
+  }
+]
+
 #### Visualization
 
 slide-type: code
@@ -152,6 +240,19 @@ Quantum Diffusion, firefly sync, phase coupling, Bluetooth LE, BLE advertisement
 - They nudge toward what they hear, a quarter of the gap at a time. A few beats later, it's one pulse.
 - And if I shake one?
 - You get your own little wave, and the shared beat carries on. This is a simulation; to see it for real, you need real badges.
+
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "A simulated swarm of twelve badges starts out of step. Each flashes about every two seconds and beacons its phase over Bluetooth LE a few times a second, with no pairing."
+  },
+  {
+    "type": "text",
+    "text": "Each badge nudges a quarter of the gap toward the phases it hears; within a few beats the swarm flashes as one pulse. Shaking one badge adds a local shockwave while the shared beat continues. The swarm is a simulation, not a recording."
+  }
+]
 
 #### Visualization
 
@@ -186,6 +287,49 @@ Tiny Inference, language model, word RNN, int8, quantization, asm_thumb, Cortex-
 - Is the poet any good?
 - It's checked to match its training exactly. But it only knows sixty-four words, so poems repeat.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "A typewriter writes a two-line poem one word at a time, then a MENU dashboard shows the model's size."
+  },
+  {
+    "type": "table",
+    "caption": "Model facts",
+    "columns": [
+      "Measure",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Parameters",
+        "12,932 (int8)"
+      ],
+      [
+        "Model file",
+        "13,336 bytes"
+      ],
+      [
+        "Vocabulary",
+        "64 words"
+      ],
+      [
+        "Processor",
+        "the badge's Cortex-M33"
+      ],
+      [
+        "Smallest SmolLM2, for comparison",
+        "about 64 MB"
+      ]
+    ]
+  },
+  {
+    "type": "text",
+    "text": "The model is checked bit-exact against training, but with 64 words its poems can repeat."
+  }
+]
+
 #### Visualization
 
 slide-type: data
@@ -218,6 +362,19 @@ inspiration, interlude, small screen, thumbnail, pixels, zoom, four apps, story,
 - Builder: Four whole worlds, each one its own app.
 - Host: So how does a world like that get onto my badge without breaking the others?
 - Builder: One at a time, through a checkpoint. That's the other half of the story.
+
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "A powers-of-ten zoom starts on a thumbnail-sized badge screen and dives into four worlds, one per app: a story, code tiles, fireflies and a typing poet."
+  },
+  {
+    "type": "text",
+    "text": "The zoom returns to the question for the next band: how each world reaches the badge without breaking the others."
+  }
+]
 
 #### Visualization
 
@@ -263,6 +420,49 @@ pull requests, merged, open, Copilot coding agent, Copilot cloud agent, maintain
 - Host: So where are the bug reports?
 - Builder: There aren't any yet. No issues, and no agentic workflows running here either.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "Twelve squares, one per pull request, fill in as the story is told."
+  },
+  {
+    "type": "table",
+    "caption": "Pull requests",
+    "columns": [
+      "Measure",
+      "Count"
+    ],
+    "rows": [
+      [
+        "Opened",
+        "12"
+      ],
+      [
+        "Merged",
+        "11"
+      ],
+      [
+        "Still open",
+        "1"
+      ],
+      [
+        "From the Copilot coding agent",
+        "1"
+      ],
+      [
+        "Issues",
+        "0"
+      ],
+      [
+        "Agentic workflows",
+        "0"
+      ]
+    ]
+  }
+]
+
 #### Visualization
 
 slide-type: data
@@ -296,6 +496,19 @@ app contract, AGENTS.md, deploy_all.py, badge/apps, /system/apps, BADGER volume,
 - So the clean ones just walk across?
 - One at a time, into their own slot on the badge. And twelve host tests make sure those checks don't quietly go soft.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "Host app folders under badge/apps cross a customs line, tools/deploy_all.py, into slots under /system/apps on the BADGER volume, one at a time."
+  },
+  {
+    "type": "text",
+    "text": "A folder is refused before anything is copied when it has a reserved or unsafe name, a symlink, no __init__.py or an icon.png. The refused crates shown are illustrative. Twelve host tests pin these rules."
+  }
+]
+
 #### Visualization
 
 slide-type: diagram
@@ -325,6 +538,45 @@ Tests workflow, tests.yml, push, pull_request, workflow_dispatch, unittest, Pyth
 - Host: And do they pass?
 - Builder: All five recorded runs went green. But not one of them touched a real badge.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "On every push and pull request, a read-only GitHub runner checks out the code, installs Python 3.12 and runs everything in the tests folder."
+  },
+  {
+    "type": "table",
+    "caption": "Host test cases",
+    "columns": [
+      "Suite",
+      "Tests"
+    ],
+    "rows": [
+      [
+        "Quantum Diffusion",
+        "64"
+      ],
+      [
+        "Other suites, largest first",
+        "52, 32, 16"
+      ],
+      [
+        "deploy_all.py",
+        "12"
+      ],
+      [
+        "Total",
+        "176"
+      ]
+    ]
+  },
+  {
+    "type": "text",
+    "text": "All five recorded runs passed; none of them touches a real badge."
+  }
+]
+
 #### Visualization
 
 slide-type: data
@@ -334,6 +586,7 @@ techniques: flow-diagram, stacked-bar
 composition: sequential
 animation: staged-transition, progressive-reveal
 devices: direct-labels, annotation, evidence-drill
+continuity: keeps the customs crossing from #app-contract, now as a host-side conveyor that the same app folders ride through the tests before deployment
 
 ### Nothing copies until all pass {#safe-deploy}
 
@@ -361,10 +614,27 @@ deploy_all.py, dry run, preflight, --replace, --write, backups, BADGER volume, R
 - So someone still checks the badge afterwards?
 - Yes. Eject the drive, wait for the badge to come back, and run through every app on the real hardware.
 
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "Four swimlanes read like a launch countdown: a person, tools/deploy_all.py, the BADGER USB drive and the badge."
+  },
+  {
+    "type": "text",
+    "text": "A person enters USB Disk Mode. The script refuses the RP2350 bootloader drive, then preflights all four apps; if one fails, the launch holds and nothing is copied. These HOLD and ABORT runs are illustrative."
+  },
+  {
+    "type": "text",
+    "text": "With --write, the apps copy one at a time, each with a timestamped backup of what it replaces. A failure mid-copy stops without rolling back. Afterwards a person ejects the drive and checks every app on the badge."
+  }
+]
+
 #### Visualization
 
 slide-type: diagram
-techniques: flow-diagram, illustration
+techniques: swimlane, flow-diagram, illustration
 composition: single
 animation: progressive-reveal, custom:travelling-token
 devices: annotation, highlight, direct-labels, evidence-drill
@@ -387,6 +657,37 @@ physical verification, dress rehearsal, simulator, hardware, Bluetooth, asm_thum
 - Builder: The Bluetooth sync, Tiny Inference's native kernels, and real sensors. Those need a badge in a hand.
 - Host: So the deploy skill keeps a checklist for that?
 - Builder: It does, for three of the four apps. Tiny Inference, the one whose kernels only run on a badge, isn't on it.
+
+#### Reading
+
+[
+  {
+    "type": "table",
+    "caption": "Dress rehearsal vs opening night",
+    "columns": [
+      "Checked on the host",
+      "Only a real badge can check"
+    ],
+    "rows": [
+      [
+        "176 host tests",
+        "Bluetooth LE sync"
+      ],
+      [
+        "MicroCode simulator bundle",
+        "asm_thumb kernels"
+      ],
+      [
+        "",
+        "Real sensors"
+      ]
+    ]
+  },
+  {
+    "type": "text",
+    "text": "The deploy skill's physical checklist covers three of the four apps; Tiny Inference is missing."
+  }
+]
 
 #### Visualization
 
@@ -422,6 +723,45 @@ finale, agentic workflows, proposals, WHEN/DO, MicroCode tiles, scheduled tests,
 - Builder: The deploy checklist forgot Tiny Inference. A rule could notice a new app folder and open a fix.
 - Host: And when issues start arriving?
 - Builder: Another rule sorts them by app. These are proposals, though. The badge still boots to a checklist only a person can tick.
+
+#### Reading
+
+[
+  {
+    "type": "text",
+    "text": "Four gaps still walked by hand become WHEN/DO rules on the badge. The rules are proposals, not running workflows."
+  },
+  {
+    "type": "table",
+    "caption": "Proposed rules",
+    "columns": [
+      "Gap today",
+      "Proposed rule"
+    ],
+    "rows": [
+      [
+        "Tests run only on push",
+        "Rerun the 176 tests on a schedule"
+      ],
+      [
+        "Hardware checks need a person",
+        "When a pull request touches an app, comment that app's on-badge checklist"
+      ],
+      [
+        "Deploy checklist misses Tiny Inference",
+        "When a new app folder appears, open a pull request adding it to the checklist"
+      ],
+      [
+        "No issue triage",
+        "Label issues by app"
+      ]
+    ]
+  },
+  {
+    "type": "text",
+    "text": "The final step boots the badge to an unticked checklist of all four apps: the part that stays human."
+  }
+]
 
 #### Visualization
 
