@@ -7,7 +7,7 @@
   const css = `
     .bg-stub { display: grid; align-content: center; gap: 36px; padding: 140px 160px 180px; color: #e6edf3;
       font: 400 40px/1.4 var(--sans); }
-    .bg-stub .kicker { color: var(--bg-accent, #8b949e); }
+    .bg-stub .kicker { color: var(--bg-accent, #8b949e); font-size: 30px; }
     .bg-stub h2 { margin: 0; max-width: 1500px; font: 700 96px/1.08 var(--display); color: #f0f6fc; text-wrap: balance; }
     .bg-stub-body { display: flex; align-items: center; gap: 28px; max-width: 1400px; padding: 36px 44px;
       border: 2px dashed #30363d; border-radius: 20px; background: #0d1117b3; color: #8b949e; font: 500 32px/1.4 var(--mono); }
@@ -19,7 +19,7 @@
       background-image: linear-gradient(90deg, #00000059 1px, transparent 1px), linear-gradient(#00000059 1px, transparent 1px);
       background-size: var(--px, 4px) var(--px, 4px); }
     .bg-tag { display: inline-block; padding: 6px 14px; border: 1px solid #8b949e66; border-radius: 6px; color: #8b949e;
-      font: 600 20px/1 var(--mono); letter-spacing: .08em; white-space: nowrap; }
+      font: 600 30px/1 var(--mono); letter-spacing: .06em; white-space: nowrap; }
   `;
   // ---------- sound: Badger chiptune, 118 bpm C mixolydian (M to mute; starts muted) ----------
   // Band music is played on each slide change after the whoosh; tone, bell and pad follow the band's prog shift.

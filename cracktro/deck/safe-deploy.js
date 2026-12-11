@@ -154,7 +154,7 @@ window.CracktroDeck.slide({
       s("line", { class: "sd-strike", x1: 556, y1: 272, x2: 724, y2: 272 }));
     const lights = APPS.map((a, i) => {
       const cy = 180 + i * 46;
-      const st = s("text", { class: "st", x: 1134, y: cy + 10 }, "·");
+      const st = s("text", { class: "st", x: 1178, y: cy + 10 }, "·");
       const ring = s("circle", { class: "sd-ring", cx: 802, cy, r: 30 });
       const g = s("g", { class: "sd-lt" },
         s("rect", { x: 770, y: cy - 19, width: 64, height: 38, rx: 8 }),

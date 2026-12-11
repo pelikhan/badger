@@ -5,7 +5,7 @@ window.CracktroDeck.slide({
   css: `
     .fo { color: #e6edf3; }
     .fo-head { position: absolute; left: 110px; top: 72px; width: 1700px; display: grid; gap: 12px; }
-    .fo-head .kicker { color: #56d4dd; }
+    .fo-head .kicker { color: #56d4dd; font-size: 30px; }
     .fo-head h2 { margin: 0; font: 700 88px/1.05 var(--display); color: #f0f6fc; }
     .fo-lede { margin: 0; min-height: 40px; color: #c9d1d9; font: 500 32px/1.25 var(--sans); }
     .fo-board { position: absolute; left: 110px; top: 368px; padding: 52px 28px 30px; border-radius: 36px;
@@ -16,7 +16,7 @@ window.CracktroDeck.slide({
     .fo-keys { display: flex; justify-content: center; gap: 36px; margin-top: 26px; }
     .fo-keys i { width: 30px; height: 30px; border-radius: 50%; background: #1d4a50; box-shadow: inset 0 -4px 0 #0a2226; }
     .fo-path { position: absolute; left: 110px; top: 898px; width: 540px; margin: 0; text-align: center;
-      color: #8b949e; font: 500 22px/1.35 var(--mono); }
+      color: #8b949e; font: 500 30px/1.35 var(--mono); }
     .fo-path b { color: #56d4dd; font-weight: 600; }
     .fo-wires { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
     .fo-wire { fill: none; stroke: #1fa5b055; stroke-width: 3; transition: stroke .3s; }
@@ -24,7 +24,7 @@ window.CracktroDeck.slide({
     .fo-port { fill: #56d4dd; }
     @keyframes fo-flow { to { stroke-dashoffset: -22; } }
     .fo-tile { position: absolute; left: 780px; width: 1030px; height: 144px; box-sizing: border-box;
-      display: grid; grid-template-columns: 22px 140px minmax(0, 1fr) 230px; gap: 18px; align-items: center;
+      display: grid; grid-template-columns: 22px 140px minmax(0, 1fr) 270px; gap: 18px; align-items: center;
       padding: 0 22px 0 0; border-radius: 16px; overflow: hidden; background: #0b1d21e6;
       box-shadow: inset 0 0 0 2px #1d4a50; transition: box-shadow .3s, background .3s; }
     .fo-tile.on { background: #0f2a2fe6; box-shadow: inset 0 0 0 3px #56d4dd; }
@@ -34,14 +34,14 @@ window.CracktroDeck.slide({
     .fo-scr { box-sizing: border-box; border: 2px solid #56d4dd; border-radius: 3px; background-color: #03161a;
       background-image: linear-gradient(90deg, #56d4dd22 1px, transparent 1px), linear-gradient(#56d4dd22 1px, transparent 1px);
       background-size: 7px 7px; }
-    .fo-res span { color: #c8f0f0; font: 600 22px/1 var(--mono); }
+    .fo-res span { color: #c8f0f0; font: 600 30px/1 var(--mono); }
     .fo-txt { display: grid; gap: 6px; min-width: 0; }
     .fo-name { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
     .fo-name b { font: 700 32px/1.1 var(--sans); color: #f0f6fc; }
-    .fo-name code { color: #8b949e; font: 500 20px/1 var(--mono); }
-    .fo-desc { margin: 0; color: #c9d1d9; font: 400 26px/1.25 var(--sans); }
+    .fo-name code { color: #8b949e; font: 500 30px/1 var(--mono); }
+    .fo-desc { margin: 0; color: #c9d1d9; font: 400 30px/1.25 var(--sans); }
     .fo-net { display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; align-items: center;
-      color: #c8f0f0; font: 600 22px/1.2 var(--mono); }
+      color: #c8f0f0; font: 600 30px/1.2 var(--mono); }
     .fo-net svg { grid-row: span 2; width: 40px; height: 40px; }
     .fo-net .dim { color: #8b949e; font-weight: 500; }
     .fo-glyph { fill: none; stroke: #56d4dd; stroke-width: 2.4; stroke-linecap: round; }
@@ -50,7 +50,7 @@ window.CracktroDeck.slide({
     .fo .cr-reveal-item { transition: opacity .5s, transform .5s; }
     .fo .cr-reveal-item.cr-reveal-current { outline: none; transform: none; }
     .fo-foot { position: absolute; left: 780px; top: 958px; width: 1030px; display: flex; align-items: center; gap: 20px;
-      color: #8b949e; font: 500 22px/1.3 var(--mono); }
+      color: #8b949e; font: 500 30px/1.3 var(--mono); }
     @media (prefers-reduced-motion: reduce) { .fo-wire.on { animation: none; stroke-dasharray: none; } }
   `,
   build: ({ h, s, reveal, lcd, APPS, illustrative, sound }) => {
@@ -58,10 +58,10 @@ window.CracktroDeck.slide({
     // Per-app facts: README first paragraphs (shortened), badge.mode(HIRES | VSYNC) in __init__.py (Tiny Inference
     // keeps the default mode) and each README's network/credentials statement.
     const INFO = {
-      factory_mindset: { desc: "A 15-scene animated story about programming with a phone and a cloud agent.", res: [320, 240], net: "no downloads" },
-      microcode: { desc: "An icon-based WHEN/DO programming editor with saved programs and sensors.", res: [320, 240], net: "no downloads" },
-      quantum_diffusion: { desc: "Motion and touch make shockwaves; nearby badges fall into one rhythm.", res: [320, 240], net: "BLE nearby", ble: true },
-      tiny_inference: { desc: "Endless poems from a tiny trained integer model, written on the badge.", res: [160, 120], net: "no downloads" },
+      factory_mindset: { desc: "A 15-scene animated story about coding with a cloud agent.", res: [320, 240], net: "no downloads" },
+      microcode: { desc: "Icon-based WHEN/DO programs with sensors, saved on-badge.", res: [320, 240], net: "no downloads" },
+      quantum_diffusion: { desc: "Motion and touch make shockwaves; nearby badges fall in sync.", res: [320, 240], net: "BLE nearby", ble: true },
+      tiny_inference: { desc: "Endless poems from a tiny integer model, written on-badge.", res: [160, 120], net: "no downloads" },
     };
     const LEDE = [
       "Four folders under badge/apps become four entries in the stock launcher.",
@@ -88,7 +88,7 @@ window.CracktroDeck.slide({
           h("div", { class: "fo-scr", "aria-hidden": "true", style: { width: `${rw * k}px`, height: `${rh * k}px` } }),
           h("span", {}, `${rw}×${rh}`)),
         h("div", { class: "fo-txt" },
-          h("div", { class: "fo-name" }, h("b", {}, a.name), h("code", {}, a.dir)),
+          h("div", { class: "fo-name" }, h("b", {}, a.name)),
           h("p", { class: "fo-desc" }, f.desc)),
         h("div", { class: "fo-net", "data-step": 2 },
           f.ble ? ripple() : wifiOff(),
@@ -135,7 +135,7 @@ window.CracktroDeck.slide({
       h("p", { class: "fo-path" }, "repo ", h("b", {}, "badge/apps/<name>"), h("br"), "→ badge ", h("b", {}, "/system/apps/<name>")),
       ...tiles,
       h("div", { class: "fo-foot" }, illustrative("ILLUSTRATIVE · launcher"),
-        h("span", {}, "Facts: app README.md + __init__.py")));
+        h("span", {}, "Facts: README + __init__.py")));
 
     const rv = reveal(el, 2, { onStep: st => { lede.textContent = LEDE[st]; } });
     const CYCLE = 1600;

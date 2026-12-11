@@ -6,7 +6,7 @@ window.CracktroDeck.slide({
   id: "factory-mindset",
   css: `
     .fmx-head { position: absolute; left: 110px; top: 80px; width: 840px; display: grid; gap: 22px; }
-    .fmx-head .kicker { color: #8fe3ea; }
+    .fmx-head .kicker { color: #8fe3ea; font-size: 30px; }
     .fmx-head h2 { margin: 0; font: 760 76px/1.04 var(--display); color: #f0f6fc; text-wrap: balance; }
     .fmx-lede { position: absolute; left: 110px; top: 330px; width: 820px; min-height: 150px; margin: 0;
       color: #c9d1d9; font: 500 36px/1.32 var(--sans); text-wrap: pretty; }
@@ -14,25 +14,25 @@ window.CracktroDeck.slide({
     .fmx-pad { position: absolute; left: 110px; top: 520px; display: flex; gap: 22px; align-items: flex-end; }
     .fmx-key { pointer-events: auto; display: grid; justify-items: center; gap: 10px; min-width: 170px; padding: 18px 22px 16px;
       border: 2px solid #2a4d52; border-radius: 22px; background: #0b1c1f; color: #c9d1d9; cursor: pointer;
-      font: 600 24px/1 var(--mono); letter-spacing: .06em; box-shadow: inset 0 -6px 0 #06120f;
+      font: 600 30px/1 var(--mono); letter-spacing: .06em; box-shadow: inset 0 -6px 0 #06120f;
       transition: background .18s, border-color .18s, transform .18s, color .18s; }
     .fmx-key svg { width: 34px; height: 34px; fill: currentColor; }
     .fmx-key:hover, .fmx-key:focus-visible { border-color: #56d4dd; color: #f0f6fc; outline: none; }
     .fmx-key.fmx-hit { background: #0e6b73; border-color: #56d4dd; color: #f0f6fc; transform: translateY(4px); box-shadow: none; }
     .fmx-key[aria-pressed="true"] { border-color: #56d4dd; color: #56d4dd; border-style: dashed; }
-    .fmx-hint { position: absolute; left: 110px; top: 640px; margin: 0; color: #8b949e; font: 500 22px/1.2 var(--mono); }
+    .fmx-hint { position: absolute; left: 110px; top: 640px; margin: 0; color: #8b949e; font: 500 30px/1.2 var(--mono); }
     .fmx-screen { position: absolute; left: 1010px; top: 80px; padding: 0; border-radius: 10px;
       box-shadow: 0 0 0 2px #1b3d42, 0 30px 90px #000a; }
     .fmx-flag { position: absolute; left: 1030px; top: 618px; width: 760px; box-sizing: border-box; padding: 8px 14px;
       border: 2px dashed #8b949e; border-radius: 8px; background: #0d1117e6; color: #c9d1d9;
-      font: 500 22px/1.25 var(--mono); opacity: 0; transition: opacity .25s; }
+      font: 500 30px/1.25 var(--mono); opacity: 0; transition: opacity .25s; }
     .fmx-flag.fmx-on { opacity: 1; }
     .fmx-mode { position: absolute; right: 126px; top: 96px; padding: 6px 12px; border-radius: 6px; background: #0d1117d9;
-      color: #56d4dd; font: 600 22px/1 var(--mono); letter-spacing: .08em; opacity: 0; transition: opacity .2s; }
+      color: #56d4dd; font: 600 30px/1 var(--mono); letter-spacing: .08em; opacity: 0; transition: opacity .2s; }
     .fmx-mode.fmx-on { opacity: 1; }
     .fmx-strip { position: absolute; left: 110px; top: 742px; width: 1700px; display: flex; gap: 10px; }
     .fmx-thumb { pointer-events: auto; position: relative; flex: none; width: 104px; padding: 0; border: 0; background: none;
-      cursor: pointer; display: grid; gap: 6px; justify-items: center; color: #8b949e; font: 600 22px/1 var(--mono);
+      cursor: pointer; display: grid; gap: 6px; justify-items: center; color: #8b949e; font: 600 30px/1 var(--mono);
       opacity: .55; transition: opacity .2s, transform .2s, color .2s; }
     .fmx-thumb canvas { display: block; width: 104px; height: 78px; border-radius: 6px; box-shadow: 0 0 0 2px #1b3d42; }
     .fmx-thumb.fmx-seen { opacity: .9; }
@@ -44,7 +44,7 @@ window.CracktroDeck.slide({
     .fmx-brace { position: absolute; top: 708px; height: 24px; box-sizing: border-box; border: 2px solid #56d4dd; border-bottom: 0;
       border-radius: 8px 8px 0 0; opacity: 0; transition: opacity .3s; }
     .fmx-brace span { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); white-space: nowrap;
-      color: #56d4dd; font: 600 22px/1 var(--mono); letter-spacing: .04em; }
+      color: #56d4dd; font: 600 30px/1 var(--mono); letter-spacing: .04em; }
     .fmx-brace.fmx-on { opacity: 1; }
     .fmx-time { position: absolute; left: 110px; top: 880px; width: 1700px; height: 18px; display: flex; gap: 2px; }
     .fmx-seg { position: relative; height: 100%; border-radius: 3px; background: #16343a; overflow: hidden; }
@@ -52,10 +52,10 @@ window.CracktroDeck.slide({
     .fmx-head-line { position: absolute; top: 868px; width: 4px; height: 42px; margin-left: -2px; border-radius: 2px;
       background: #f0f6fc; box-shadow: 0 0 12px #56d4dd; }
     .fmx-axis { position: absolute; left: 110px; top: 916px; width: 1700px; display: flex; justify-content: space-between;
-      color: #8b949e; font: 500 22px/1.2 var(--mono); }
+      color: #8b949e; font: 500 30px/1.2 var(--mono); }
     .fmx-axis b { color: #c9d1d9; font-weight: 600; }
     .fmx-src { position: absolute; left: 110px; top: 984px; display: flex; gap: 18px; align-items: center;
-      color: #8b949e; font: 500 22px/1.2 var(--mono); }
+      color: #8b949e; font: 500 30px/1.2 var(--mono); }
     @media (prefers-reduced-motion: reduce) {
       .fmx-key, .fmx-thumb, .fmx-flag, .fmx-mode, .fmx-brace { transition: none; }
     }

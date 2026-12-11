@@ -5,7 +5,7 @@ window.CracktroDeck.slide({
     .bg-title { display: grid; grid-template-columns: minmax(0, 1fr) 720px; align-items: center; gap: 96px;
       padding: 0 140px 120px; overflow: hidden; }
     .bg-title-text { display: grid; gap: 34px; align-content: center; }
-    .bg-title .kicker { color: #8cf2a6; text-transform: none; letter-spacing: .04em; }
+    .bg-title .kicker { color: #8cf2a6; text-transform: none; letter-spacing: .04em; font-size: 30px; }
     .bg-title h1 { margin: 0; font: 800 136px/1.02 var(--display); color: #f0f6fc; --lg: #5fed83; }
     .bg-title h1 .line { display: block; white-space: nowrap; }
     .active.bg-title h1 .ch { animation: settle .7s cubic-bezier(.2,.9,.2,1) both calc(var(--i) * 30ms + .2s); }
