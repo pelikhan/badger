@@ -132,7 +132,7 @@ devices: direct-labels, annotation, highlight
 
 #### Notes
 
-illustrative: a simulated swarm of twelve badges running the app's firefly sync rule at half speed; convergence time on real badges was not measured.
+illustrative
 
 #### Summary
 
@@ -178,18 +178,34 @@ Tiny Inference, language model, int8, asm_thumb, Cortex-M33, poems, benchmark
 
 ### Small screen, whole worlds {#inspiration}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
-A pixel the size of a thumbnail holds a whole world, and every world must still travel safely to the badge.
+A badge screen the size of a thumbnail holds whole worlds (a story, a code editor, fireflies, a poet), and each one must still reach the badge safely.
 
 #### Keywords
 
-inspiration, concept, small screen, pixels, safe delivery
+inspiration, interlude, small screen, thumbnail, pixels, zoom, four apps, story, code editor, fireflies, poem, safe delivery, checkpoint
 
 #### Captions
 
-- Why go to this much trouble for such a tiny screen?
-- Because a tiny screen can hold a whole world, as long as it gets there safely.
+- Host: Let's catch our breath. Look how small that screen is.
+- Builder: About the size of a thumbnail picture. Now zoom in.
+- Host: Oh, it's busy in there. A story, little code tiles, fireflies, and something typing.
+- Builder: Four whole worlds, each one its own app.
+- Host: So how does a world like that get onto my badge without breaking the others?
+- Builder: One at a time, through a checkpoint. That's the other half of the story.
+
+#### Visualization
+
+slide-type: concept
+techniques: illustration
+composition: juxtaposed
+animation: semantic-zoom, progressive-reveal, ambient
+devices: highlight, annotation
 
 ### Ship it safely {#ship-it-safely}
 
