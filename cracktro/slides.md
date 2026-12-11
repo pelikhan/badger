@@ -308,16 +308,32 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 #### Summary
 
-The Tests workflow checks app logic and tooling on every push and pull request without a badge.
+The Tests workflow runs 176 host test cases for four apps and the deployer on every push and pull request; all five recorded runs passed, but none of them touches a real badge.
 
 #### Keywords
 
-Tests workflow, tests.yml, push, pull_request, unittest, Python 3.12, CI
+Tests workflow, tests.yml, push, pull_request, workflow_dispatch, unittest, Python 3.12, host tests, CI, stacked bar, conveyor, measured
 
 #### Captions
 
-- How do you test badge apps without a badge?
-- On a regular runner: host tests replay the app logic on every push.
+- Host: Each app is a sealed box. So who checks the boxes on every push?
+- Builder: A plain GitHub runner. Push or open a pull request and one job starts, read-only.
+- Host: What does it actually do?
+- Builder: Checks out the code, installs Python 3.12, then runs everything in the tests folder.
+- Host: How many tests is that?
+- Builder: A hundred and seventy-six, across all four apps and the deployer.
+- Host: And do they pass?
+- Builder: All five recorded runs went green. But not one of them touched a real badge.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: flow, part-to-whole
+narrative-pattern: accumulation, journey
+techniques: flow-diagram, stacked-bar
+composition: sequential
+animation: staged-transition, progressive-reveal
+devices: direct-labels, annotation, evidence-drill
 
 ### Nothing copies until all pass {#safe-deploy}
 
