@@ -163,18 +163,38 @@ devices: annotation, direct-labels
 
 ### A 12,932-parameter poet {#tiny-inference}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
-Tiny Inference writes endless poems on the badge with its own small trained model, offline.
+Tiny Inference writes endless two-line poems offline with its own 12,932-parameter int8 word model on the badge's Cortex-M33; the 13,336-byte model is checked bit-exact against training, though its 64-word poems can repeat.
 
 #### Keywords
 
-Tiny Inference, language model, int8, asm_thumb, Cortex-M33, poems, benchmark
+Tiny Inference, language model, word RNN, int8, quantization, asm_thumb, Cortex-M33, poems, parameters, SRAM, PSRAM, SmolLM2, bit-exact, offline
 
 #### Captions
 
 - A language model on a badge? Really?
-- A very small one. It writes short poems on the badge's own processor.
+- A very small one. It writes two-line poems, one word at a time, on the badge's own processor.
+- How small is very small?
+- Under thirteen thousand parameters. The whole model file is about thirteen kilobytes.
+- And a real language model?
+- Even the smallest SmolLM2 needs about sixty-four megabytes. That is far more memory than the badge has.
+- Is the poet any good?
+- It's checked to match its training exactly. But it only knows sixty-four words, so poems repeat.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, reveal
+techniques: big-number, dot-plot, custom:typewriter-stream
+composition: dashboard
+animation: staged-transition, custom:typewriter
+devices: direct-labels, annotation, highlight
 
 ### Small screen, whole worlds {#inspiration}
 
