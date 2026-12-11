@@ -2,7 +2,7 @@
 window.CracktroDeck.slide({
   id: "inspiration",
   css: `
-    .bg-insp { position: relative; overflow: hidden; color: #e6edf3; }
+    .bg-insp { color: #e6edf3; }
     .bg-insp-copy { position: absolute; left: 110px; top: 170px; width: 800px; display: grid; gap: 28px; }
     .bg-insp .kicker { color: #8cf2a6; text-transform: none; letter-spacing: .04em; font: 500 30px/1 var(--mono); }
     .bg-insp h2 { margin: 0 0 16px; font: 800 112px/1.04 var(--display); color: #f0f6fc; letter-spacing: -.02em; }
