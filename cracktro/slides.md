@@ -37,33 +37,63 @@ product, apps, features, badge, offline, MicroPython
 
 ### Four apps run fully on-badge {#four-offline-apps}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
-Four independent apps each install on their own and run without Wi-Fi, accounts or downloads.
+Four independent apps each live in one folder, draw for the badge's own 160x120 or 320x240 screen, and run without Wi-Fi, credentials or downloads; Quantum Diffusion only talks to nearby badges over Bluetooth LE.
 
 #### Keywords
 
-Badger collection, apps, offline, launcher, badge/apps, MicroPython, 160x120, 320x240
+Badger collection, badge/apps, offline apps, launcher, MicroPython, HIRES, 160x120, 320x240, Bluetooth LE, Factory Mindset, MicroCode, Quantum Diffusion, Tiny Inference
 
 #### Captions
 
-- Four apps, but do they need a phone or Wi-Fi?
-- No. Each one installs on its own and runs entirely on the badge.
+- Four apps on a conference badge. Do I have to find Wi-Fi at the venue to use them?
+- Nope. Each app is one folder you copy over, and the launcher picks it up like a cartridge.
+- And they all get the big screen?
+- Three switch to the 320 by 240 HIRES mode; the poet stays on the default 160 by 120.
+- So what do they need from the outside world?
+- Nothing to download and no credentials. Only Quantum Diffusion reaches out, and just to badges sitting next to it.
+
+#### Visualization
+
+slide-type: diagram
+techniques: flow-diagram, small-multiples
+composition: single
+animation: progressive-reveal, custom:flowing-wire
+devices: direct-labels, annotation
 
 ### A PR story told in 15 scenes {#factory-mindset}
 
 #### Summary
 
-Factory Mindset is an autoplaying, navigable vector story on the badge screen about programming from a phone with a cloud agent.
+Factory Mindset carries a whole talk on the badge: fifteen code-drawn scenes, from a broken laptop to a phone, a cloud agent and a pull request, loop in about 93 seconds under LEFT, RIGHT and SELECT.
 
 #### Keywords
 
-Factory Mindset, story, scenes, vector graphics, 320x240, LEFT, RIGHT, SELECT
+Factory Mindset, story, scenes, flip-book, vector graphics, 320x240, HIRES, autoplay, LEFT, RIGHT, SELECT, pause, phone, cloud agent, pull request
 
 #### Captions
 
-- A story on a badge? Like a slideshow?
-- Fifteen scenes drawn by code, and you can step through them with the buttons.
+- Host: So the first cartridge is a story. What's on the screen?
+- Builder: It opens on a broken laptop. "My laptop died. Programming changed."
+- Host: And then?
+- Builder: The new setup, one scene each: a phone, a cloud agent session, a pull request.
+- Host: How long is the whole thing?
+- Builder: Fifteen scenes, all drawn by code, no image files. One loop takes about ninety-three seconds.
+- Host: Can I drive it?
+- Builder: Right and left flip scenes and wrap around, select pauses. Go ahead, press one.
+
+#### Visualization
+
+slide-type: diagram
+techniques: illustration, stacked-bar
+composition: nested
+animation: playhead, progressive-reveal
+devices: annotation, direct-labels, highlight
 
 ### WHEN/DO tiles program the badge {#microcode}
 
