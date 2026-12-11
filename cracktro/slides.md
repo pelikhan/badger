@@ -373,16 +373,30 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 #### Summary
 
-Host tests and the simulator rehearse a lot, but Bluetooth, kernels and the screen still need a person with a real badge.
+Host tests and the simulator rehearse app logic, but Bluetooth sync, asm_thumb kernels and real sensors only show up on a badge, and the deploy skill's physical checklist names three of the four apps.
 
 #### Keywords
 
-physical verification, simulator, hardware, Bluetooth, asm_thumb, checklist, manual
+physical verification, dress rehearsal, simulator, hardware, Bluetooth, asm_thumb, sensors, deploy-all-apps skill, checklist, Tiny Inference, manual, measured
 
 #### Captions
 
-- So once tests pass, are we done?
-- Not quite. Some things only a real badge, in a real hand, can confirm.
+- Host: The launch is guarded on the host. So what can only the badge itself confirm?
+- Builder: Rehearsal covers a lot: a hundred and seventy-six tests, plus a simulator bundle for MicroCode.
+- Host: And what never makes it into rehearsal?
+- Builder: The Bluetooth sync, Tiny Inference's native kernels, and real sensors. Those need a badge in a hand.
+- Host: So the deploy skill keeps a checklist for that?
+- Builder: It does, for three of the four apps. Tiny Inference, the one whose kernels only run on a badge, isn't on it.
+
+#### Visualization
+
+slide-type: data
+analytical-intent: comparison, part-to-whole
+narrative-pattern: contrast, anomaly
+techniques: custom:strike-out-columns, table
+composition: juxtaposed
+animation: staged-transition, progressive-reveal
+devices: highlight, direct-labels, annotation, evidence-drill
 
 ### Where agents fit next {#finale}
 
