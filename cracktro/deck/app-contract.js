@@ -4,46 +4,46 @@
 window.CracktroDeck.slide({
   id: "app-contract",
   css: `
-    .ac { color: #e6edf3; }
-    .ac-head { position: absolute; left: 110px; top: 64px; width: 1700px; display: grid; gap: 10px; }
-    .ac-head .kicker { color: #79c0ff; font-size: 30px; }
-    .ac-head h2 { margin: 0; font: 700 88px/1.05 var(--display); color: #f0f6fc; }
-    .ac-lede { margin: 0; min-height: 40px; color: #c9d1d9; font: 500 32px/1.25 var(--sans); }
-    .ac-map { position: absolute; left: 110px; top: 300px; width: 1700px; height: 548px; overflow: visible; }
-    .ac-map text { font-family: var(--mono); font-size: 30px; fill: #c9d1d9; }
-    .ac-zone { fill: #0d1a33b3; stroke: #30476e; stroke-width: 2; }
-    .ac-ztitle { fill: #8b949e !important; font-weight: 600; letter-spacing: .02em; }
-    .ac-ztitle tspan.b { fill: #79c0ff; }
-    .ac-line { stroke: #79c0ff; stroke-width: 4; stroke-dasharray: 14 10; }
-    .ac-post { fill: #0d419d; stroke: #79c0ff; stroke-width: 2; transition: fill .2s; }
-    .ac-post.on { fill: #79c0ff; }
-    .ac-slot rect { fill: none; stroke: #30476e; stroke-width: 2; stroke-dasharray: 10 8; }
-    .ac-slot text { fill: #8b949e !important; }
-    .ac-crate rect.box { fill: #10284f; stroke: #4493f8; stroke-width: 3; }
-    .ac-crate .rib { stroke: #4493f855; stroke-width: 2; }
-    .ac-crate text.nm { fill: #f0f6fc; font-weight: 700; font-size: 32px; }
-    .ac-crate text.mf { fill: #cae8ff; text-anchor: end; }
-    .ac-crate.home rect.box { fill: #163a6e; stroke: #cae8ff; }
-    .ac-bad rect.box { fill: #2a1a0e; stroke: #f0883e; stroke-width: 3; stroke-dasharray: 12 8; }
-    .ac-bad text.nm { fill: #f0f6fc; font-weight: 700; font-size: 32px; }
-    .ac-bad text.mf { fill: #ffb77c; text-anchor: end; font-weight: 600; }
-    .ac-stamp rect { fill: #f0883e; }
-    .ac-stamp text { fill: #1a0f05 !important; font-weight: 800; text-anchor: middle; letter-spacing: .06em; }
-    .ac-tests rect { fill: #0d419d; stroke: #79c0ff; stroke-width: 3; }
-    .ac-tests text { fill: #f0f6fc !important; font-weight: 700; }
-    .ac-tests text tspan.n { fill: #79c0ff; }
-    .ac-map .fade { transition: opacity .4s; }
-    .ac-rules { position: absolute; left: 110px; top: 872px; width: 1700px; display: flex; align-items: center; gap: 16px;
+    .apc { color: #e6edf3; }
+    .apc-head { position: absolute; left: 110px; top: 64px; width: 1700px; display: grid; gap: 10px; }
+    .apc-head .kicker { color: #79c0ff; font-size: 30px; }
+    .apc-head h2 { margin: 0; font: 700 88px/1.05 var(--display); color: #f0f6fc; }
+    .apc-lede { margin: 0; min-height: 40px; color: #c9d1d9; font: 500 32px/1.25 var(--sans); }
+    .apc-map { position: absolute; left: 110px; top: 300px; width: 1700px; height: 548px; overflow: visible; }
+    .apc-map text { font-family: var(--mono); font-size: 30px; fill: #c9d1d9; }
+    .apc-zone { fill: #0d1a33b3; stroke: #30476e; stroke-width: 2; }
+    .apc-ztitle { fill: #8b949e !important; font-weight: 600; letter-spacing: .02em; }
+    .apc-ztitle tspan.b { fill: #79c0ff; }
+    .apc-line { stroke: #79c0ff; stroke-width: 4; stroke-dasharray: 14 10; }
+    .apc-post { fill: #0d419d; stroke: #79c0ff; stroke-width: 2; transition: fill .2s; }
+    .apc-post.on { fill: #79c0ff; }
+    .apc-slot rect { fill: none; stroke: #30476e; stroke-width: 2; stroke-dasharray: 10 8; }
+    .apc-slot text { fill: #8b949e !important; }
+    .apc-crate rect.box { fill: #10284f; stroke: #4493f8; stroke-width: 3; }
+    .apc-crate .rib { stroke: #4493f855; stroke-width: 2; }
+    .apc-crate text.nm { fill: #f0f6fc; font-weight: 700; font-size: 32px; }
+    .apc-crate text.mf { fill: #cae8ff; text-anchor: end; }
+    .apc-crate.home rect.box { fill: #163a6e; stroke: #cae8ff; }
+    .apc-bad rect.box { fill: #2a1a0e; stroke: #f0883e; stroke-width: 3; stroke-dasharray: 12 8; }
+    .apc-bad text.nm { fill: #f0f6fc; font-weight: 700; font-size: 32px; }
+    .apc-bad text.mf { fill: #ffb77c; text-anchor: end; font-weight: 600; }
+    .apc-stamp rect { fill: #f0883e; }
+    .apc-stamp text { fill: #1a0f05 !important; font-weight: 800; text-anchor: middle; letter-spacing: .06em; }
+    .apc-tests rect { fill: #0d419d; stroke: #79c0ff; stroke-width: 3; }
+    .apc-tests text { fill: #f0f6fc !important; font-weight: 700; }
+    .apc-tests text tspan.n { fill: #79c0ff; }
+    .apc-map .fade { transition: opacity .4s; }
+    .apc-rules { position: absolute; left: 110px; top: 872px; width: 1700px; display: flex; align-items: center; gap: 16px;
       flex-wrap: nowrap; white-space: nowrap; }
-    .ac-rules > b { margin-right: 6px; color: #8b949e; font: 600 30px/1 var(--mono); }
-    .ac-rule { padding: 10px 14px; border-radius: 10px; border: 2px solid #30476e; color: #8b949e;
+    .apc-rules > b { margin-right: 6px; color: #8b949e; font: 600 30px/1 var(--mono); }
+    .apc-rule { padding: 10px 14px; border-radius: 10px; border: 2px solid #30476e; color: #8b949e;
       font: 600 30px/1 var(--mono); transition: color .25s, border-color .25s, background .25s; }
-    .ac-rule.on { color: #ffd2ab; border-color: #f0883e; background: #3a200c; }
-    .ac-rule.armed { color: #cae8ff; border-color: #4493f8; }
-    .ac-foot { position: absolute; left: 110px; top: 966px; width: 1700px; display: flex; align-items: center; gap: 20px;
+    .apc-rule.on { color: #ffd2ab; border-color: #f0883e; background: #3a200c; }
+    .apc-rule.armed { color: #cae8ff; border-color: #4493f8; }
+    .apc-foot { position: absolute; left: 110px; top: 966px; width: 1700px; display: flex; align-items: center; gap: 20px;
       color: #8b949e; font: 500 30px/1.2 var(--sans); white-space: nowrap; }
-    .ac-foot .bg-tag { font-size: 30px; padding: 6px 12px; }
-    @media (prefers-reduced-motion: reduce) { .ac-map .fade, .ac-rule, .ac-post { transition: none; } }
+    .apc-foot .bg-tag { font-size: 30px; padding: 6px 12px; }
+    @media (prefers-reduced-motion: reduce) { .apc-map .fade, .apc-rule, .apc-post { transition: none; } }
   `,
   build: ({ h, s, illustrative, APPS, sound }) => {
     const D = window.CracktroDeck;
@@ -79,35 +79,35 @@ window.CracktroDeck.slide({
       return { g, name, man };
     };
     const crates = APPS.map((a, i) => {
-      const c = crate("ac-crate", a.dir, "__init__.py");
+      const c = crate("apc-crate", a.dir, "__init__.py");
       c.y = ROW(i);
       c.g.setAttribute("transform", `translate(0 ${c.y})`);
       return c;
     });
-    const bad = crate("ac-bad fade", BAD[0].nm, BAD[0].mf);
+    const bad = crate("apc-bad fade", BAD[0].nm, BAD[0].mf);
     const BY = ROW(4);
-    const slots = APPS.map((a, i) => s("g", { class: "ac-slot", transform: `translate(${CROSS} ${ROW(i)})` },
+    const slots = APPS.map((a, i) => s("g", { class: "apc-slot", transform: `translate(${CROSS} ${ROW(i)})` },
       s("rect", { x: X0, y: 0, width: CW, height: CH, rx: 10 }),
       s("text", { x: X0 + 22, y: 51 }, `/system/apps/${a.dir}`)));
-    const posts = [0, 1, 2, 3, 4].map(i => s("rect", { class: "ac-post", x: LINE - 9, y: ROW(i) + 22, width: 18, height: 36, rx: 4 }));
-    const stamp = s("g", { class: "ac-stamp fade", transform: `translate(${LINE + 135} ${BY + 12})`, opacity: 0 },
+    const posts = [0, 1, 2, 3, 4].map(i => s("rect", { class: "apc-post", x: LINE - 9, y: ROW(i) + 22, width: 18, height: 36, rx: 4 }));
+    const stamp = s("g", { class: "apc-stamp fade", transform: `translate(${LINE + 135} ${BY + 12})`, opacity: 0 },
       s("rect", { x: -120, y: 0, width: 240, height: 56, rx: 8 }),
       s("text", { x: 0, y: 39 }, "✕ REFUSED"));
-    const tests = s("g", { class: "ac-tests fade", transform: `translate(${CROSS} ${BY})`, opacity: 0 },
+    const tests = s("g", { class: "apc-tests fade", transform: `translate(${CROSS} ${BY})`, opacity: 0 },
       s("rect", { x: X0, y: 0, width: CW, height: CH, rx: 10 }),
       s("text", { x: X0 + 24, y: 51 }, s("tspan", { class: "n" }, "12"), " host tests pin the rules"));
 
-    const map = s("svg", { class: "ac-map", viewBox: "0 0 1700 548", role: "img", "aria-label": LABEL[0] },
-      s("rect", { class: "ac-zone", x: 0, y: 50, width: 640, height: 490, rx: 18 }),
-      s("rect", { class: "ac-zone", x: CROSS, y: 50, width: 640, height: 490, rx: 18 }),
-      s("text", { class: "ac-ztitle", x: 20, y: 34 }, "HOST · ", s("tspan", { class: "b" }, "badge/apps/")),
-      s("text", { class: "ac-ztitle", x: LINE, y: 34, "text-anchor": "middle" }, s("tspan", { class: "b" }, "deploy_all.py")),
-      s("text", { class: "ac-ztitle", x: CROSS + 20, y: 34 }, "BADGER · ", s("tspan", { class: "b" }, "/system/apps/")),
-      s("line", { class: "ac-line", x1: LINE, y1: 50, x2: LINE, y2: 540 }),
+    const map = s("svg", { class: "apc-map", viewBox: "0 0 1700 548", role: "img", "aria-label": LABEL[0] },
+      s("rect", { class: "apc-zone", x: 0, y: 50, width: 640, height: 490, rx: 18 }),
+      s("rect", { class: "apc-zone", x: CROSS, y: 50, width: 640, height: 490, rx: 18 }),
+      s("text", { class: "apc-ztitle", x: 20, y: 34 }, "HOST · ", s("tspan", { class: "b" }, "badge/apps/")),
+      s("text", { class: "apc-ztitle", x: LINE, y: 34, "text-anchor": "middle" }, s("tspan", { class: "b" }, "deploy_all.py")),
+      s("text", { class: "apc-ztitle", x: CROSS + 20, y: 34 }, "BADGER · ", s("tspan", { class: "b" }, "/system/apps/")),
+      s("line", { class: "apc-line", x1: LINE, y1: 50, x2: LINE, y2: 540 }),
       ...posts, ...slots, tests, bad.g, ...crates.map(c => c.g), stamp);
 
-    const rules = RULES.map(r => h("span", { class: "ac-rule" }, r));
-    const lede = h("p", { class: "ac-lede" }, LEDE[0]);
+    const rules = RULES.map(r => h("span", { class: "apc-rule" }, r));
+    const lede = h("p", { class: "apc-lede" }, LEDE[0]);
     const ev = D.evidence({
       kind: "markdown",
       title: "The app contract",
@@ -125,14 +125,14 @@ window.CracktroDeck.slide({
       note: "The contract the crates obey: reserved names, no shared runtime and no icon.png; tools/deploy_all.py enforces it before copying.",
       href: "https://github.com/pelikhan/badger/blob/8c7ef1cb160f19a8adc8fb558fbcfdf735a8968e/AGENTS.md?plain=1#L44-L49",
     });
-    const el = h("section", { class: "slide ac" },
-      h("header", { class: "ac-head" },
+    const el = h("section", { class: "slide apc" },
+      h("header", { class: "apc-head" },
         h("div", { class: "kicker" }, "App contract · AGENTS.md + deploy_all.py"),
         h("h2", {}, "Every app deploys on its own"),
         lede),
       map,
-      h("div", { class: "ac-rules" }, h("b", {}, "deploy_all.py refuses"), ...rules),
-      h("div", { class: "ac-foot" },
+      h("div", { class: "apc-rules" }, h("b", {}, "deploy_all.py refuses"), ...rules),
+      h("div", { class: "apc-foot" },
         illustrative("ILLUSTRATIVE · bad folders"),
         h("span", {}, "Sources: AGENTS.md, tools/deploy_all.py, 12 tests at 254a049"),
         ev));

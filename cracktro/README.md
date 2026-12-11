@@ -39,8 +39,8 @@ ask your coding agent to follow these steps from the repository root:
 
 ## Look and credits
 
-The default `universe` skin follows the GitHub Universe 2026 brand: a pale
-grey-green canvas with hairline grid rules, Universe green and expanded Mona
+The default `universe` skin follows the GitHub Universe 2026 brand: a flat pale
+grey-green canvas, Universe green and expanded Mona
 Sans display type. Press `T` to cycle skins (`badger` is the original dark
 look, also reachable with `?skin=badger`).
 

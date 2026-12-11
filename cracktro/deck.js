@@ -132,16 +132,16 @@
 
   // ---------- skins ----------
   // Data-only looks: T / Shift+T cycle them, ?skin=<name> picks one (theme.md). universe is the default.
-  // universe follows the GitHub Universe 2026 site: a flat pale grey-green canvas with hairline panel rules, Universe
+  // universe follows the GitHub Universe 2026 site: a flat pale grey-green canvas with no grid, Universe
   // green (#08872b, darkened to #077726 for 4.5:1 text), and expanded Mona Sans for display type (brand.md reserves
   // other widths for events such as Universe). Forced light, so slide colours are mirrored by the runtime.
   const SKINS = {
     universe: {
       title: "Universe",
-      summary: "GitHub Universe 2026: pale canvas, hairline grid, Universe green and expanded Mona Sans",
+      summary: "GitHub Universe 2026: flat pale canvas, Universe green and expanded Mona Sans",
       scheme: "light",
       light: {
-        base: [232, 236, 234], pattern: "grid", ang: 0, cell: 96, grid: [31, 35, 40, 0.05, 0.1],
+        base: [232, 236, 234], pattern: "none", grid: [31, 35, 40, 0, 0],
         glow: 0, drift: 0,
       },
       tokens: { "--ui-accent": "#077726", "--ui-bg": "#f2f5f3e6", "--ui-line": "#c3cbc6" },
