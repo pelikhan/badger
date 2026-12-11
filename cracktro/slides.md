@@ -337,18 +337,37 @@ devices: direct-labels, annotation, evidence-drill
 
 ### Nothing copies until all pass {#safe-deploy}
 
+#### Notes
+
+illustrative
+
 #### Summary
 
 The deployer checks every app before the first file moves, keeps backups, and refuses the bootloader drive.
 
 #### Keywords
 
-deploy_all.py, dry run, --replace, --write, backups, BADGER volume, RP2350, deploy-all-apps skill
+deploy_all.py, dry run, preflight, --replace, --write, backups, BADGER volume, RP2350, USB Disk Mode, eject, deploy-all-apps skill, host tests
 
 #### Captions
 
 - How do the apps get onto the badge?
-- A deploy script checks all of them first, and copies nothing unless every check passes.
+- Someone puts the badge into USB Disk Mode, and the deploy script takes over from there.
+- And if it's pointed at the wrong drive?
+- It checks the pad first. If it sees the RP2350 bootloader drive, it refuses to touch it.
+- Then it checks all four apps. One fails, and the whole launch holds. Nothing gets copied.
+- And when they all pass?
+- Then it copies them one at a time and backs up whatever it replaces. If a copy fails halfway, it stops there. The earlier apps stay updated.
+- So someone still checks the badge afterwards?
+- Yes. Eject the drive, wait for the badge to come back, and run through every app on the real hardware.
+
+#### Visualization
+
+slide-type: diagram
+techniques: flow-diagram, illustration
+composition: single
+animation: progressive-reveal, custom:travelling-token
+devices: annotation, highlight, direct-labels, evidence-drill
 
 ### Hardware checks stay manual {#hardware-gap}
 
