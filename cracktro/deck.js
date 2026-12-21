@@ -1,17 +1,10 @@
 // Badger: four apps, one badge. Shared deck CSS, the slide kit, band headers, tours, themes, skins and sound.
 // Each slide lives in deck/<id>.js (CracktroDeck.slide) and is loaded by index.html before this file, in slide order.
-// Edit a slide's file and its slides.md section together; keep stable ids.
+// Edit a slide's file and its slides/<id>.md fragment together; keep stable ids.
 (() => {
   const TITLE = "Badger: four apps, one badge";
   const REPO = "pelikhan/badger";
   const css = `
-    .bg-stub { display: grid; align-content: center; gap: 36px; padding: 140px 160px 180px; color: #e6edf3;
-      font: 400 40px/1.4 var(--sans); }
-    .bg-stub .kicker { color: var(--bg-accent, #8b949e); font-size: 30px; }
-    .bg-stub h2 { margin: 0; max-width: 1500px; font: 700 96px/1.08 var(--display); color: #f0f6fc; text-wrap: balance; }
-    .bg-stub-body { display: flex; align-items: center; gap: 28px; max-width: 1400px; padding: 36px 44px;
-      border: 2px dashed #30363d; border-radius: 20px; background: #0d1117b3; color: #8b949e; font: 500 32px/1.4 var(--mono); }
-    .bg-stub-body i { flex: none; width: 24px; height: 24px; background: var(--bg-accent, #8b949e); opacity: .7; }
     .bg-lcd { position: relative; display: block; background: #04110a; border-radius: 6px; overflow: hidden;
       box-shadow: inset 0 0 0 2px #0a2414, 0 0 60px #0fbf3e22; }
     .bg-lcd canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -179,7 +172,7 @@
     product: ["Four tiny apps", "What can a 160x120 badge do with no network?", "four-tiny-apps"],
     automation: ["Ship it safely", "How one maintainer and an agent keep four apps safe to ship", "ship-it-safely"],
   };
-  const SOLO = { title: "Title", inspiration: "Inspiration", finale: "Finale" };
+  const solo = { title: "Title", inspiration: "Inspiration", finale: "Finale" };
 
   // ---------- tours ----------
   // short lists content slide ids only (no band headers); full covers everything, solo rows included explicitly.
@@ -242,16 +235,7 @@
     };
     // Labels synthetic parts of a slide.
     const illustrative = (text = "ILLUSTRATIVE") => h("span", { class: "bg-tag" }, text);
-    // Placeholder body for a slide its producer has not built yet; the deck still walks end to end.
-    const stub = ({ id, group, heading, kicker, notes }) => ({
-      id, group,
-      notes: notes || `What: ${heading}.\nWhy: Placeholder until this slide is produced.\nWhen: Skip past it in rehearsal.`,
-      el: h("section", { class: "slide bg-stub" },
-        h("div", { class: "kicker" }, kicker || REPO),
-        h("h2", {}, heading),
-        h("div", { class: "bg-stub-body" }, h("i", { "aria-hidden": "true" }), "Coming soon: this slide is being built.")),
-    });
-    return { TITLE, REPO, APPS, THEME, GREEN, TEAL, BLUE, BANDS, TOURS, SOUNDS, lcd, illustrative, stub };
+    return { TITLE, REPO, APPS, THEME, GREEN, TEAL, BLUE, BANDS, TOURS, SOUNDS, lcd, illustrative };
   };
   window.CracktroDeck.create({
     scheme: "auto",
@@ -264,7 +248,7 @@
     skins: SKINS,
     skin: "universe",
     bands: BANDS,
-    solo: SOLO,
+    solo,
     tours: TOURS,
     last: "finale",
     type: {

@@ -52,12 +52,14 @@ window.CracktroDeck.slide({
   build: ({ h, s, reveal, lcd, illustrative, APPS, sound }) => {
     const icon = (...kids) => s("svg", { class: "fn-ico", viewBox: "0 0 44 44", "aria-hidden": "true" }, ...kids);
     const ICON = {
-      clock: () => icon(s("circle", { class: "g", cx: 22, cy: 22, r: 16 }), s("path", { class: "g", d: "M22 12v10l7 5" })),
+      clock: () => icon(s("circle", { class: "g", cx: 22, cy: 22, r: 16 }),
+        s("line", { class: "g", x1: 22, y1: 22, x2: 22, y2: 12 }), s("line", { class: "g", x1: 22, y1: 22, x2: 29, y2: 27 })),
       pr: () => icon(s("circle", { class: "g", cx: 12, cy: 10, r: 4 }), s("circle", { class: "g", cx: 12, cy: 34, r: 4 }),
         s("circle", { class: "g", cx: 32, cy: 34, r: 4 }), s("path", { class: "g", d: "M12 14v16M32 30V16q0-4-4-4h-8M23 8l-4 4 4 4" })),
       folder: () => icon(s("path", { class: "g", d: "M6 12h12l4 5h16v19H6z" }), s("path", { class: "g", d: "M22 22v10M17 27h10" })),
       issue: () => icon(s("circle", { class: "g", cx: 22, cy: 22, r: 16 }), s("circle", { class: "f", cx: 22, cy: 22, r: 4 })),
-      play: () => icon(s("path", { class: "g", d: "M8 8h28v28H8z" }), s("path", { class: "g", d: "M15 23l5 5 10-12" })),
+      play: () => icon(s("rect", { class: "g", x: 8, y: 8, width: 28, height: 28 }),
+        s("polyline", { class: "g", points: "15,23 20,28 30,16" })),
       list: () => icon(s("path", { class: "g", d: "M8 10h28v26H8zM15 18h14M15 25h14M15 32h8" })),
       plus: () => icon(s("path", { class: "g", d: "M10 6h18l8 8v24H10zM23 18v12M17 24h12" })),
       tag: () => icon(s("path", { class: "g", d: "M6 6h16l16 16-16 16L6 22z" }), s("circle", { class: "f", cx: 14, cy: 14, r: 3 })),

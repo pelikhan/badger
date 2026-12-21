@@ -7,7 +7,7 @@ window.CracktroDeck.slide({
     .bg-insp .kicker { color: #8cf2a6; text-transform: none; letter-spacing: .04em; font: 500 30px/1 var(--mono); }
     .bg-insp h2 { margin: 0 0 16px; font: 800 112px/1.04 var(--display); color: #f0f6fc; letter-spacing: -.02em; }
     .bg-insp h2 span { display: block; white-space: nowrap; }
-    .bg-insp h2 .bg-insp-go { color: #5fed83; }
+    .bg-insp h2 .bg-insp-go { margin-top: 44px; color: #5fed83; }
     .bg-insp-line { margin: 0; font: 500 40px/1.3 var(--sans); color: #c9d1d9; text-wrap: balance;
       opacity: .14; transform: translateX(-16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.9,.25,1); }
     .bg-insp-line em { font-style: normal; color: #5fed83; }

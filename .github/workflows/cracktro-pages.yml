@@ -33,7 +33,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Layout release: immutable tag that supports --validate-sources.
-          gh skill install githubnext/cracktro skills/cracktro@v0.2.4 \
+          gh skill install githubnext/cracktro skills/cracktro@v0.10.2 \
             --agent universal --scope project --force </dev/null
       - name: Prepare cracktro
         run: |
