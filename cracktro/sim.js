@@ -1,3 +1,4 @@
+/// <reference path="./runtime.d.ts" />
 /* Cracktro micro-simulators: computational models that run in dedicated Web Workers and publish state to slides.
  *
  * One classic script serves both sides of a strict gRPC-style contract (cracktro.sim.v1.Simulator, see sim.proto):
@@ -8,15 +9,17 @@
  * server streaming (WatchState). Every frame is JSON text and payloads use the proto3 JSON mapping (no binary
  * encoding); they are validated against message descriptors on both sides. No dependencies.
  *
- * Browser: window.CracktroSim (load after runtime.js). Worker: the same script, loaded by the generated bootstrap.
+ * Browser: window.CracktroSim (load after runtime.js with <script src>). Worker: this same file, started by
+ * create() as `new Worker(<this script's URL>)`; it then loads the model, a same-origin .js file, with importScripts.
+ * Cracktro never runs inline code: no function models, Blob or data: workers, eval or code strings.
  * Node: require()/import (tests and tools; see ../sim.mjs). Types: CracktroDeck.Sim in runtime.d.ts.
  * Authoring guide: simulator.md beside this skill (skills/cracktro/simulator.md in the Cracktro repository).
  */
 (function (root, factory) {
-  const api = factory(root, factory);
+  const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   else /** @type {any} */ (root).CracktroSim = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (root, factory) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
 
   const now = () => (typeof performance === "object" && performance && performance.now ? performance.now() : Date.now());
@@ -29,6 +32,10 @@
     if (typeof performance !== "object" || !performance || typeof performance.measure !== "function") return;
     try { performance.measure(`cracktro-sim ${name}`, { start, end: now(), detail }); } catch { /* older engines: no options form */ }
   };
+
+  // This script's URL, readable only while it first runs: simulator workers start from it and knobs.js sits beside it.
+  const SELF_URL = (() => { try { return String(root.document?.currentScript?.src || ""); } catch { return ""; } })();
+  const WORKER_PREFIX = "cracktro-sim:";
 
   // ---------- status codes (canonical gRPC) ----------
   const CODES = ["OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", "NOT_FOUND", "ALREADY_EXISTS",
@@ -265,7 +272,7 @@
       Position: { time: [1, "double"], step: [2, "uint64"] },
       Capabilities: {
         model: [1, "Model"], backwardSeek: [2, "bool"], checkpointing: [3, "bool"], deterministic: [4, "bool"],
-        replay: [5, "bool"], maxSpeed: [6, "double"],
+        replay: [5, "bool"], maxSpeed: [6, "double"], dt: [7, "double", "optional"],
       },
       MethodDescriptor: { name: [1, "string"], requestType: [2, "string"], responseType: [3, "string"] },
       InputDescriptor: {
@@ -398,6 +405,7 @@
   //   ack    { n }                    stream credit (WINDOW_UPDATE)                        client -> server
   //   fatal  { s }                    worker-level failure                                 server -> client
   //   ready  {}                       the worker is listening                              server -> client
+  //   load   { file }                 first frame: the model file the worker imports       client -> server
   const frame = (/** @type {any} */ env) => JSON.stringify({ cs: 1, ...env });
   /** @param {any} d @returns {any} */
   const parseFrame = d => {
@@ -580,6 +588,463 @@
   const randomSeed = () => (Math.random() * 4294967296) >>> 0;
   const newId = (/** @type {string} */ prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
+  /** Shared wire shape; validate the active variant once, not in the sampling loop.
+   * @type {Record<string, CracktroDeck.Sim.Field>} */
+  const distributionType = {
+    kind: [1, "string"], value: [2, "double", "optional"], min: [3, "double", "optional"],
+    max: [4, "double", "optional"], rate: [5, "double", "optional"], mean: [6, "double", "optional"],
+    sd: [7, "double", "optional"], mode: [8, "double", "optional"], p: [9, "double", "optional"],
+  };
+  const invalidStat = message => { throw fail("INVALID_ARGUMENT", message); };
+  const operators = new Map([
+    ["add", (x, y) => x + y], ["sub", (x, y) => x - y],
+    ["mul", (x, y) => x * y], ["div", (x, y) => x / y],
+    ["min", Math.min], ["max", Math.max],
+  ]);
+  function operator(op) {
+    const fn = operators.get(op);
+    if (!fn) throw fail("INVALID_ARGUMENT", `unknown operator ${op}`);
+    return fn;
+  }
+  /** @type {CracktroDeck.Sim.API["statistics"]} */
+  const statistics = {
+    invalid: invalidStat,
+    catalog: {
+      population: {
+        purpose: "Generate or import individuals and select a sample.",
+        inputs: ["Population", "Dataset", "Distribution"], outputs: ["Sample", "Dataset", "bias"],
+        next: ["inference", "bayes", "regression", "causal"],
+        limits: { rows: 10000, cells: 50000, columns: 32, cohorts: 128 },
+        assumptions: ["Rows identify individuals; repeated indices represent repeated draws."],
+        limitations: ["Selection weights are not analysis weights."],
+        example: { population: { size: 50 }, attributes: [{ name: "x", distribution: { kind: "uniform", min: 0, max: 1 } }], outcome: "x", count: 20 },
+        deterministic: true, replay: true,
+      },
+      monteCarlo: {
+        purpose: "Replicate paired scalar experiments using common random numbers.",
+        inputs: ["Distribution"], outputs: ["means", "paired deltas", "quantiles", "histograms"], next: ["inference"],
+        limits: { batch: 1000000000, inputDraws: 1000000000, experiments: 8, inputs: 32, bins: 128, reservoir: 2048 },
+        assumptions: ["Independent trials; corresponding input slots share uniforms across experiments."],
+        limitations: ["Reservoir quantiles are approximate. Mean intervals use a normal approximation."],
+        example: { experiments: [{ name: "baseline", inputs: [{ kind: "constant", value: 0 }] },
+          { name: "policy", inputs: [{ kind: "normal", mean: 0.5, sd: 1 }] }] },
+        deterministic: true, replay: true,
+      },
+      inference: {
+        purpose: "Estimate sampling uncertainty, compare arms or simulate test power.",
+        inputs: ["Dataset", "Sample", "Population", "standardized effect"], outputs: ["interval", "test", "power"], next: [],
+        limits: { batch: 100000, work: 1000000, comparisons: 100, size: 10000 },
+        assumptions: ["Permutation requires exchangeability under the null. Power assumes a known variance z test."],
+        limitations: ["Resampling does not undo selection bias."],
+        example: { method: "paired", a: "a", b: "b", data: { columns: [{ name: "a", values: [1, 2, 3] }, { name: "b", values: [1, 4, 4] }] } },
+        deterministic: true, replay: true,
+      },
+      bayes: {
+        purpose: "Update a prior one observation at a time and predict the next observation.",
+        inputs: ["Dataset", "Sample", "Population", "prior", "truth"], outputs: ["posterior", "predictive"], next: [],
+        limits: { observations: 10000, betaShape: 1000 }, assumptions: ["Observations are conditionally independent."],
+        limitations: ["Conjugate or binary families only; beta shapes are positive integers."],
+        example: { family: "beta", alpha: 1, beta: 1, truth: 0.6, count: 20 },
+        deterministic: true, replay: true,
+      },
+      regression: {
+        purpose: "Split observations, fit linear or logistic models and score predictions.",
+        inputs: ["Dataset", "Sample", "Population", "optional fixed partition"], outputs: ["coefficients", "residuals", "prediction"], next: [],
+        limits: { rows: 512, predictors: 8 }, assumptions: ["Rows are independent; the chosen link and predictors specify the conditional mean."],
+        limitations: ["Regression alone does not identify a causal effect."],
+        example: { predictors: ["x"], response: "y", data: { columns: [{ name: "x", values: [1, 2, 3, 4] }, { name: "y", values: [2, 4, 5, 9] }] } },
+        deterministic: true, replay: true,
+      },
+      causal: {
+        purpose: "Compare factual associations to paired interventions in an ordered structural model.",
+        inputs: ["Dataset", "Sample", "Population", "DAG"], outputs: ["Dataset", "association", "paired effect"],
+        next: ["inference", "bayes", "regression"], limits: { batch: 1024, nodes: 24, retainedRows: 128 },
+        assumptions: ["Intervention worlds reuse each individual's exogenous noise."],
+        limitations: ["Inputs cycle in row order. Categorical identifiers and cohorts are metadata, not equation inputs. Only the first 128 units are published as data; group estimates use all units. Identification depends on the declared equations and assumptions."],
+        example: { nodes: [{ name: "A", draw: { kind: "bernoulli", p: 0.5 } }, { name: "Y", equation: { ref: "A" } }],
+          treatment: "A", outcome: "Y", assumptions: "Random assignment, no interference." },
+        deterministic: true, replay: true,
+      },
+    },
+    register(engine, { summarize, ...def }) {
+      const { deterministic, replay, assumptions } = statistics.catalog[engine];
+      let seed;
+      simulator({
+        ...def,
+        capabilities: { deterministic, replay, checkpointing: true, backwardSeek: true },
+        types: {
+          ...statistics.types, ...def.types,
+          StatisticalReport: {
+            ...statistics.types.StatisticalOrigin,
+            assumptions: [5, "string", "repeated"], warnings: [6, "string", "repeated"],
+            diagnostics: [7, "string", "repeated"], estimates: [8, "StatisticalResult", "repeated"],
+            design: [9, "SamplingDesign"], model: [10, "FittedModel"], source: [11, "StatisticalOrigin"],
+          },
+          [def.state]: { ...def.types[def.state], report: [100, "StatisticalReport"] },
+        },
+        init(config, ctx) {
+          if (config.data?.source) statistics.checkRows(config.data.source.engine, engine);
+          seed = ctx.seed;
+          return def.init(config, ctx);
+        },
+        publicState(internal, at) {
+          const state = def.publicState(internal, at);
+          const design = state.sample?.design ?? at.config.data?.design;
+          const summary = summarize(state, at.config);
+          if (design?.weight && !state.sample)
+            summary.warnings = [...(summary.warnings ?? []), "Selection weights do not adjust this analysis."];
+          return { ...state, report: {
+            engine, seed, step: at.step, algorithm: "mulberry32",
+            assumptions: state.assumptions ? [...assumptions, state.assumptions] : assumptions,
+            design, source: at.config.data?.source ?? at.config.pilot, ...summary,
+          } };
+        },
+      });
+    },
+    checkRows(origin, target) {
+      const entry = Object.hasOwn(statistics.catalog, origin) && statistics.catalog[origin];
+      if (!entry || !entry.outputs.includes("Dataset") || !entry.next.includes(target))
+        invalidStat(`cannot pass ${origin} rows to ${target}; check the statistical catalog`);
+    },
+    dataFrom(state, target) {
+      const report = state?.report;
+      statistics.checkRows(report?.engine, target);
+      const { engine, seed, step, algorithm, design } = report;
+      if (!step) invalidStat(`step ${engine} before composing its observations`);
+      const data = "sample" in state ? statistics.dataset(state.sample) : statistics.dataset(state.data);
+      return Object.freeze({ ...data, ...(design && { design: Object.freeze({ ...design }) }),
+        source: Object.freeze({ engine, seed, step, algorithm }) });
+    },
+    splitFrom(state, validation, test, seed) {
+      const data = statistics.dataFrom(state, "regression");
+      const rows = statistics.validate(data);
+      const partition = statistics.partition(rows, validation, test, statistics.stream(seed, "regression.split"));
+      for (const group of Object.values(partition)) Object.freeze(group);
+      return Object.freeze({ data, partition: Object.freeze(partition) });
+    },
+    partition(rows, validation, test, random) {
+      const { limits } = statistics.catalog.regression;
+      if (![rows, validation, test].every(Number.isInteger) || rows > limits.rows ||
+          validation < 0 || test < 0 || validation + test >= rows)
+        invalidStat(`expected 1–${limits.rows} rows and nonnegative holdout counts leaving training rows`);
+      const order = Array.from({ length: rows }, (_, i) => i);
+      if (validation || test) {
+        for (let i = rows - 1; i > 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      }
+      const n = rows - test - validation;
+      return { train: order.slice(0, n), validation: order.slice(n, n + validation), test: order.slice(n + validation) };
+    },
+    powerFrom(state, experiment, size) {
+      if (!Number.isInteger(size) || size < 1 || size > statistics.catalog.inference.limits.size)
+        invalidStat("powerFrom requires an integer study size within the inference limit");
+      if (state?.report?.engine !== "monteCarlo" || !state.report.step || !Array.isArray(state.results) || !(state.samples >= 2))
+        invalidStat("powerFrom requires at least two completed Monte Carlo trials");
+      const result = state.results.find(r => r.name === experiment);
+      if (!result || !(result.deltaStderr > 0))
+        invalidStat("choose a non-baseline experiment with nonzero paired variance");
+      const effect = result.deltaMean / (result.deltaStderr * Math.sqrt(state.samples));
+      if (!Number.isFinite(effect) || !effect || Math.abs(effect) > 100)
+        invalidStat("paired standardized effect must be nonzero with magnitude at most 100");
+      const { engine, seed, step, algorithm } = state.report;
+      return { method: "power", effect, size, pilot: { engine, seed, step, algorithm } };
+    },
+    types: {
+      Distribution: distributionType,
+      Expression: {
+        value: [1, "double", "optional"], ref: [2, "string", "optional"], lag: [3, "uint32", "optional"],
+        op: [4, "string", "optional"], args: [5, "Expression", "repeated"],
+      },
+      Variable: {
+        name: [1, "string"], values: [2, "double", "repeated"], labels: [3, "string", "repeated"],
+        booleans: [4, "bool", "repeated"], missing: [5, "uint32", "repeated"],
+      },
+      Individual: { id: [1, "string"] },
+      Observation: { individual: [1, "Individual"], row: [2, "uint32"] },
+      SamplingDesign: {
+        method: [1, "string"], replacement: [2, "bool"], count: [3, "uint32"],
+        strata: [4, "string", "optional"], cohort: [5, "string", "optional"], weight: [6, "string", "optional"],
+      },
+      StatisticalOrigin: { engine: [1, "string"], seed: [2, "uint32"], step: [3, "uint64"], algorithm: [4, "string"] },
+      Dataset: {
+        columns: [1, "Variable", "repeated"], individual: [2, "string", "optional"],
+        arm: [3, "string", "optional"], pair: [4, "string", "optional"], design: [5, "SamplingDesign"],
+        source: [6, "StatisticalOrigin"],
+      },
+      Population: { size: [1, "uint32"], data: [2, "Dataset"] },
+      Sample: { data: [1, "Dataset"], indices: [2, "uint32", "repeated"], design: [3, "SamplingDesign"] },
+      Partition: { train: [1, "uint32", "repeated"], validation: [2, "uint32", "repeated"], test: [3, "uint32", "repeated"] },
+      Interval: { low: [1, "double"], high: [2, "double"], level: [3, "double"], kind: [4, "string"] },
+      HypothesisTest: { statistic: [1, "double"], pValue: [2, "double"], alpha: [3, "double"], reject: [4, "bool"] },
+      FittedModel: {
+        family: [1, "string"], coefficients: [2, "StatisticalResult", "repeated"], prediction: [3, "StatisticalResult"],
+      },
+      StatisticalResult: {
+        name: [1, "string"], estimate: [2, "double"], stderr: [3, "double", "optional"],
+        low: [4, "double", "optional"], high: [5, "double", "optional"],
+        interval: [20, "Interval"], test: [21, "HypothesisTest"],
+      },
+    },
+    validate(data) {
+      const cols = data?.columns, { limits } = statistics.catalog.population;
+      if (!Array.isArray(cols) || !cols.length || cols.length > limits.columns) invalidStat(`expected 1–${limits.columns} columns`);
+      const names = new Set();
+      let rows = 0;
+      for (const col of cols) {
+        const { name, values = [], labels = [], booleans = [], missing = [] } = col ?? {};
+        if (typeof name !== "string" || name.length > 64 || !name.trim() || names.has(name) ||
+            ![values, labels, booleans, missing].every(Array.isArray))
+          invalidStat("expected unique column names and arrays of observations");
+        // The wire fills inactive repeated fields with empty arrays.
+        const n = values.length || labels.length || booleans.length;
+        if (!n || n > limits.rows || (rows && rows !== n) || n * cols.length > limits.cells ||
+            n !== values.length + labels.length + booleans.length)
+          invalidStat(`invalid dataset column ${name}: require aligned rows of one kind within dataset limits`);
+        for (let i = 0; i < n; i++) {
+          if (values.length ? !Number.isFinite(values[i]) : labels.length
+            ? typeof labels[i] !== "string" || labels[i].length > 64 : typeof booleans[i] !== "boolean")
+            invalidStat(`invalid observation in ${name} at row ${i}: expected finite numbers, labels or booleans`);
+        }
+        if (missing.length > n || new Set(missing).size !== missing.length ||
+            Array.from(missing).some(i => !Number.isInteger(i) || i < 0 || i >= n))
+          invalidStat(`invalid missing row indices in ${name}`);
+        names.add(name);
+        rows = n;
+      }
+      const { individual, arm, pair, design, source } = data;
+      if (source !== undefined && (!source || !Object.hasOwn(statistics.catalog, source.engine) ||
+          !Number.isSafeInteger(source.step) || source.step < 1 || (source.seed >>> 0) !== source.seed ||
+          source.algorithm !== "mulberry32")) invalidStat("invalid statistical source metadata");
+      if (design !== undefined && (!design || !["random", "weighted", "biased", "cluster", "stratified"].includes(design.method) ||
+          typeof design.replacement !== "boolean" || !Number.isInteger(design.count) || design.count < 1 || design.count > limits.rows))
+        invalidStat("invalid sampling design");
+      for (const ref of [individual, arm, pair, design?.strata, design?.cohort, design?.weight])
+        if (ref !== undefined && !names.has(ref)) invalidStat("unknown dataset column reference");
+      return rows;
+    },
+    column(data, name) {
+      const col = data.columns.find(c => c.name === name);
+      if (col?.missing?.length) invalidStat(`column ${name} contains missing observations`);
+      if (col?.booleans?.length) return col.booleans.map(Number);
+      if (!col?.values?.length) invalidStat(`expected numeric column ${name}`);
+      return col.values;
+    },
+    // Input frames are validated once, before repeated selection or publication.
+    subset(data, indices) {
+      const { limits } = statistics.catalog.population;
+      const first = data.columns[0];
+      const rows = first?.values?.length || first?.labels?.length || first?.booleans?.length;
+      if (!rows || !Array.isArray(indices) || indices.length > limits.rows || indices.length * data.columns.length > limits.cells)
+        invalidStat("selection requires a populated dataset and indices within dataset limits");
+      for (const i of indices) if (!Number.isInteger(i) || i < 0 || i >= rows) invalidStat("invalid selection index");
+      return { ...data, columns: data.columns.map(column => {
+        const kind = column.values?.length ? "values" : column.labels?.length ? "labels" : "booleans";
+        const selected = { ...column, [kind]: indices.map(i => column[kind][i]) };
+        if (column.missing?.length) {
+          const missing = new Set(column.missing);
+          selected.missing = indices.flatMap((row, i) => missing.has(row) ? [i] : []);
+        }
+        return selected;
+      }) };
+    },
+    dataset(source) {
+      if (!source || typeof source !== "object") invalidStat("expected a dataset, sample or population");
+      const data = "columns" in source ? source : source.data;
+      if (!data) invalidStat("expected a materialized population or sample with data");
+      const rows = statistics.validate(data);
+      let design = data.design;
+      if ("indices" in source) {
+        if (!Array.isArray(source.indices) || source.indices.length !== rows ||
+            Array.from(source.indices).some(i => !Number.isInteger(i) || i < 0 || i >= statistics.catalog.population.limits.rows))
+          invalidStat("expected one zero-based population index per sample row");
+        if (source.design !== undefined) {
+          design = source.design;
+          statistics.validate({ ...data, design });
+        }
+      } else if ("size" in source && source.size !== rows) invalidStat("population size must match data rows");
+      // Enforce the same strict fields as the worker before stripping wire defaults.
+      const type = "columns" in source ? "Dataset" : "indices" in source ? "Sample" : "Population";
+      if (type === "Population" && !("size" in source)) invalidStat("expected population size or sample indices");
+      const copy = coerce({ messages: statistics.types, enums: {} }, type, source);
+      const result = type === "Dataset" ? copy : copy.data;
+      for (const col of result.columns) {
+        for (const key of ["values", "labels", "booleans", "missing"]) {
+          if (col[key].length) Object.freeze(col[key]);
+          else delete col[key];
+        }
+        Object.freeze(col);
+      }
+      if (design) result.design = Object.freeze(copy.design ?? result.design);
+      if (result.source) Object.freeze(result.source);
+      Object.freeze(result.columns);
+      return Object.freeze(result);
+    },
+    serialize(value) {
+      // Emit JSON directly: no toJSON hooks, lossy coercions or unbounded expansion of shared subtrees.
+      const parts = [];
+      let remaining = 4 * 1024 * 1024, nodes = 200000;
+      function append(text) {
+        if ((remaining -= text.length) < 0) invalidStat("statistical JSON exceeds size limit");
+        parts.push(text);
+      }
+      function string(text) {
+        if (text.length > remaining) invalidStat("statistical JSON exceeds size limit");
+        append(JSON.stringify(text));
+      }
+      function write(x, depth) {
+        if (depth > 32 || --nodes < 0) invalidStat("statistical JSON exceeds depth or node limit");
+        if (typeof x === "string") return string(x);
+        if (x === null || typeof x === "boolean" || Number.isFinite(x)) return append(JSON.stringify(x));
+        const array = Array.isArray(x);
+        if (typeof x !== "object" || (!array && ![null, Object.prototype].includes(Object.getPrototypeOf(x))))
+          invalidStat("expected plain JSON with finite numbers");
+        const keys = Object.keys(x);
+        if (keys.length > nodes || (array && keys.length !== x.length)) invalidStat("invalid or oversized statistical JSON");
+        if (!array) keys.sort();
+        append(array ? "[" : "{");
+        for (let i = 0; i < keys.length; i++) {
+          if (i) append(",");
+          const key = keys[i], field = Object.getOwnPropertyDescriptor(x, key);
+          if (!field || !("value" in field) || (array && key !== String(i))) invalidStat("expected plain JSON fields");
+          if (!array) { string(key); append(":"); }
+          write(field.value, depth + 1);
+        }
+        append(array ? "]" : "}");
+      }
+      write(value, 0);
+      return parts.join("");
+    },
+    // Welford's recurrence for streaming observations and indexed subsets.
+    update(m, x, n) {
+      const d = x - m.mean;
+      m.mean += d / n;
+      m.m2 += d * (x - m.mean);
+      if (!Number.isFinite(m.m2)) invalidStat("non-finite moments; reduce the scale of the experiment");
+    },
+    moments(values, indices) {
+      const m = { mean: 0, m2: 0 };
+      const n = indices ? indices.length : values.length;
+      for (let i = 0; i < n; i++) statistics.update(m, values[indices ? indices[i] : i], i + 1);
+      return m;
+    },
+    stream(seed, name) {
+      if ((seed >>> 0) !== seed || typeof name !== "string" || !name.trim())
+        statistics.invalid("expected a uint32 seed and a nonempty stream name");
+      // Derive a seed from the name without drawing from the worker's checkpointed generator.
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 0x01000193);
+      return prng(seed ^ hash);
+    },
+    async replicate(ctx, pending, target, trial, work = 4) {
+      if (!Number.isSafeInteger(pending.samples) || pending.samples < 0 ||
+          !Number.isSafeInteger(target) || target < pending.samples || !Number.isSafeInteger(work) || work < 1)
+        statistics.invalid("expected a valid trial range and positive integer work per trial");
+      let budget = 1024;
+      while (pending.samples < target) {
+        trial(++pending.samples);
+        budget -= work;
+        if (budget <= 0) {
+          budget = 1024;
+          if (ctx.shouldYield()) await ctx.yield();
+        }
+      }
+    },
+    // Algorithm R: share a slot across paired results, ignoring slots outside the reservoir.
+    get reservoirSize() { return statistics.catalog.monteCarlo.limits.reservoir; },
+    slot(n, random) {
+      return n <= statistics.reservoirSize ? n - 1 : Math.floor(random() * n);
+    },
+    record(moments, reservoir, slot, value, n) {
+      statistics.update(moments, value, n);
+      if (slot < reservoir.length) reservoir[slot] = value;
+    },
+    histogram(counts, { min, max, bins }, value) {
+      // Underflow, then equal-width [left, right) buckets, then overflow (including max).
+      const bin = value < min ? 0 : value >= max ? bins + 1 : Math.min(bins, 1 + Math.floor((value - min) / (max - min) * bins));
+      counts[bin]++;
+    },
+    quantile(sorted, p) {
+      if (!sorted.length || !(p >= 0 && p <= 1)) invalidStat("expected observations and probability in [0, 1]");
+      return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)];
+    },
+    normalQuantile(p) {
+      if (!(p > 0 && p < 1)) invalidStat("expected probability in (0, 1)");
+      // Invert the normal survival function (Abramowitz & Stegun 26.2.17).
+      let lo = 0, hi = 40;
+      for (let i = 0; i < 55; i++) {
+        const x = (lo + hi) / 2, t = 1 / (1 + 0.2316419 * x);
+        const q = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * t *
+          (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+        if (q > Math.min(p, 1 - p)) lo = x; else hi = x;
+      }
+      return p === 0.5 ? 0 : p < 0.5 ? -hi : hi;
+    },
+    validateExpression(expr, limit, visit) {
+      let size = 0;
+      function check(e, depth) {
+        if (!e || ++size > limit || depth > 12 || e.lag !== undefined ||
+            [e.ref, e.value, e.op].filter(v => v !== undefined).length !== 1 ||
+            (e.args?.length ?? 0) !== (e.op === undefined ? 0 : 2)) invalidStat("invalid or oversized statistical expression");
+        if (e.ref !== undefined) visit(e.ref);
+        else if (e.op !== undefined) {
+          operator(e.op);
+          for (const arg of e.args) check(arg, depth + 1);
+        } else if (!Number.isFinite(e.value)) invalidStat("non-finite constant");
+      }
+      check(expr, 1);
+      return size;
+    },
+    // Worker models validate once before evaluating a tree for many rows.
+    expression(expr, resolve) {
+      function read(e) {
+        const x = e.ref !== undefined ? resolve(e.ref) : e.value !== undefined ? e.value :
+          operator(e.op)(read(e.args[0]), read(e.args[1]));
+        if (!Number.isFinite(x)) invalidStat("non-finite expression");
+        return x;
+      }
+      return read(expr);
+    },
+  };
+  /** @param {CracktroDeck.Sim.Distribution} d */
+  function validateDistribution(d) {
+    const fields = Object.keys(d).length;
+    switch (d.kind) {
+      case "constant": if (fields === 2 && Number.isFinite(d.value)) return; break;
+      case "bernoulli": if (fields === 2 && Number.isFinite(d.p) && d.p >= 0 && d.p <= 1) return; break;
+      case "exponential": if (fields === 2 && Number.isFinite(d.rate) && d.rate > 0) return; break;
+      case "normal": case "lognormal":
+        if (fields === 3 && Number.isFinite(d.mean) && Number.isFinite(d.sd) && d.sd >= 0) return;
+        break;
+      case "uniform": case "triangular":
+        if (!(Number.isFinite(d.min) && Number.isFinite(d.max) && d.min < d.max && Number.isFinite(d.max - d.min))) break;
+        if (d.kind === "uniform" ? fields === 3 : fields === 4 && Number.isFinite(d.mode) && d.min <= d.mode && d.mode <= d.max) return;
+        break;
+    }
+    throw fail("INVALID_ARGUMENT", `invalid distribution: ${d.kind}`);
+  }
+
+  /** @param {CracktroDeck.Sim.Distribution} d @param {() => number} random */
+  function sample(d, random) {
+    switch (d.kind) {
+      case "constant": return d.value;
+      case "bernoulli": return Number(random() < d.p);
+      case "uniform": return d.min + (d.max - d.min) * random();
+      case "exponential": return -Math.log(1 - random()) / d.rate;
+      case "normal": case "lognormal": {
+        // Box-Muller without a cached spare: the host PRNG is the entire replay state.
+        const z = Math.sqrt(-2 * Math.log1p(-random())) * Math.cos(2 * Math.PI * random());
+        const x = d.mean + d.sd * z;
+        return d.kind === "normal" ? x : Math.exp(x);
+      }
+      case "triangular": {
+        const u = random(), width = d.max - d.min, mode = (d.mode - d.min) / width;
+        return u < mode ? d.min + width * Math.sqrt(u * mode) : d.max - width * Math.sqrt((1 - u) * (1 - mode));
+      }
+    }
+  }
+
   // ---------- worker host ----------
   const MODELS = { "fixed-step": "FIXED_STEP", "discrete-event": "DISCRETE_EVENT", "event-driven": "EVENT_DRIVEN", "monte-carlo": "MONTE_CARLO" };
 
@@ -656,9 +1121,12 @@
     const model = MODELS[/** @type {"fixed-step"} */ (def.model || "fixed-step")];
     if (!model) throw fail("INVALID_ARGUMENT", `model must be one of ${Object.keys(MODELS).join(", ")}`);
     const declared = def.capabilities || {};
+    const dt = def.dt ?? 1;
+    if (!(dt > 0)) throw fail("INVALID_ARGUMENT", "dt must be positive");
     const caps = {
       model, backwardSeek: !!declared.backwardSeek, checkpointing: !!declared.checkpointing,
       deterministic: !!declared.deterministic, replay: !!declared.replay, maxSpeed: declared.maxSpeed ?? Infinity,
+      ...(model === "FIXED_STEP" ? { dt } : {}),
     };
     if (caps.checkpointing && (typeof def.checkpoint !== "function" || typeof def.restore !== "function"))
       throw fail("INVALID_ARGUMENT", "checkpointing requires checkpoint() and restore()");
@@ -671,8 +1139,6 @@
         throw fail("INVALID_ARGUMENT", `command ${name}: needs declared request/response types and handle()`);
     }
     const inputs = inputDescriptors(def, schema);
-    const dt = def.dt ?? 1;
-    if (!(dt > 0)) throw fail("INVALID_ARGUMENT", "dt must be positive");
     const slice = def.sliceMs ?? 8, hz = def.publishHz ?? 30, checkpointEvery = def.checkpointEvery ?? 64, maxCheckpoints = def.maxCheckpoints ?? 32;
 
     /** @type {Record<string, [any, string]>} */
@@ -1198,22 +1664,50 @@
     log.life("%s %s %o", e.address, e.type, e.detail ?? "");
   };
 
-  // Worker source for blob bootstraps: this very factory, so worker and window always share one contract version.
-  const factorySource = `(${factory.toString()})`;
-  /** @param {string | Function} model */
-  function bootstrap(model) {
-    const loader = typeof model === "function"
-      ? `(${model.toString()})(self.CracktroSim);`
-      : `importScripts(${JSON.stringify(new URL(model, root.location?.href || "about:blank").href)});`;
-    return `self.CracktroSim = ${factorySource}(self, ${factorySource});\n${loader}\n`;
+  /**
+   * Resolves a model to the absolute URL of a same-origin .js file, the only code a simulator worker loads.
+   * @param {any} model @param {string} base
+   */
+  function modelFile(model, base) {
+    if (typeof model !== "string" || !model)
+      throw fail("INVALID_ARGUMENT", "a simulator model must be the URL of a .js file that calls CracktroSim.simulator(); inline function models are refused (Cracktro never runs inline code)");
+    let url;
+    try { url = new URL(model, base); } catch { url = null; }
+    const origin = (() => { try { return new URL(base).origin; } catch { return ""; } })();
+    if (!url || !/^(https?|file):$/.test(url.protocol) || url.origin !== origin || !/\.js$/.test(url.pathname))
+      throw fail("INVALID_ARGUMENT", `a simulator model must be a same-origin .js file, not ${String(model).slice(0, 80)}`);
+    return url.href;
   }
-  /** @param {any} opts @returns {any} */
+  /** @param {any} opts */
   function spawn(opts) {
     if (typeof opts.worker === "function") return opts.worker();
-    if (!opts.model) throw fail("INVALID_ARGUMENT", "create() needs a model (script URL or self-contained function) or a worker factory");
+    if (!opts.model) throw fail("INVALID_ARGUMENT", "create() needs a model (the URL of a .js file) or a worker factory");
+    if (typeof opts.model !== "string") modelFile(opts.model, "");
     if (typeof root.Worker !== "function") throw fail("UNAVAILABLE", "Web Workers are unavailable; simulators never run on the main thread");
-    const url = URL.createObjectURL(new Blob([bootstrap(opts.model)], { type: "text/javascript" }));
-    try { return new root.Worker(url, { name: `cracktro-sim:${opts.name || "sim"}` }); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    if (!SELF_URL) throw fail("UNAVAILABLE", "load engine/sim.js with <script src> so simulator workers can start from it");
+    const file = modelFile(opts.model, root.location?.href || SELF_URL);
+    if (new URL(file).origin !== new URL(SELF_URL).origin) throw fail("INVALID_ARGUMENT", "a simulator model must share engine/sim.js's origin");
+    const w = new root.Worker(SELF_URL, { name: `${WORKER_PREFIX}${opts.name || "sim"}` });
+    w.postMessage(frame({ k: "load", file }));
+    return w;
+  }
+  /**
+   * Worker side of spawn(): the first frame names the model file; it must be a same-origin .js file, then it is
+   * imported once and calls CracktroSim.simulator(). Anything else is a fatal frame.
+   * @param {any} scope
+   */
+  function workerBoot(scope) {
+    const once = (/** @type {MessageEvent} */ e) => {
+      scope.removeEventListener("message", once);
+      try {
+        const msg = parseFrame(e.data);
+        if (!msg || msg.k !== "load") throw fail("FAILED_PRECONDITION", "a simulator worker must first receive its model file");
+        scope.importScripts(modelFile(msg.file, scope.location.href));
+      } catch (err) {
+        scope.postMessage(frame({ k: "fatal", s: toStatus(err) }));
+      }
+    };
+    scope.addEventListener("message", once);
   }
   const raf = (/** @type {() => void} */ fn) => typeof root.requestAnimationFrame === "function" ? root.requestAnimationFrame(fn) : setTimeout(fn, 16);
   const caf = (/** @type {any} */ h) => typeof root.cancelAnimationFrame === "function" ? root.cancelAnimationFrame(h) : clearTimeout(h);
@@ -1225,9 +1719,9 @@
   /**
    * Spawns one simulator worker, initializes it and starts watching its state. Every call gets its own worker,
    * state, clock and lifecycle; failures stay inside the instance.
-   * @param {any} opts
+   * @param {any} opts @param {ReturnType<typeof groupClock> | null} [sync]
    */
-  function create(opts = {}) {
+  function create(opts = {}, sync = null) {
     const name = opts.name || `sim${++serial}`, slideId = opts.slide || "";
     let address = slideId ? `${slideId}/${name}` : name;
     if (registry.has(address)) address = `${address}#${++serial}`;
@@ -1316,19 +1810,20 @@
       if (closed) return Promise.reject(fail("FAILED_PRECONDITION", `${address} is closed`));
       return timed(method, () => ch.call(`/${SERVICE}/${method}`, base(method), req, { timeout, ...o })).then(track);
     };
+    const control = sync ? () => Promise.reject(fail("FAILED_PRECONDITION", `${address}: use the synchronized group clock`)) : unary;
 
     const reportListenerError = (/** @type {any} */ e) => {
       event({ address, type: "listener-error", detail: e?.message || String(e) });
       setTimeout(() => { throw e; });
     };
-    const flushFrame = () => {
+    const flushFrame = (snap = latest) => {
       frame = null;
-      if (!frameDirty || !latest || closed) return;
+      if (!frameDirty || !snap || closed) return;
       frameDirty = false;
       stats.snapshots.frames++;
       const t0 = now();
-      for (const fn of [...frameListeners]) try { fn(latest); } catch (e) { reportListenerError(e); }
-      if (instrumented()) perfMeasure(`${address} frame`, t0, { sequence: latest.sequence });
+      for (const fn of [...frameListeners]) try { fn(snap); } catch (e) { reportListenerError(e); }
+      if (instrumented()) perfMeasure(`${address} frame`, t0, { sequence: snap.sequence });
     };
     const deliver = (/** @type {any} */ snap, /** @type {number} */ bytes) => {
       const sn = stats.snapshots;
@@ -1352,8 +1847,9 @@
       if (frameListeners.size) {
         if (frameDirty) sn.frameCoalesced++;
         frameDirty = true;
-        if (!frame) frame = raf(flushFrame);
+        if (!sync && !frame) frame = raf(() => flushFrame());
       }
+      sync?.check();
       if (snap.error) event({ address, type: "error", detail: snap.error });
     };
 
@@ -1377,6 +1873,7 @@
       event({ address, type: "failed", detail: e.message });
       terminate("failed");
       ch.close(e);
+      sync?.abort(e);
       try { opts.onError?.(e); } catch (err) { reportListenerError(err); }
     }
 
@@ -1419,13 +1916,13 @@
       /** Resolves with the InitializeResponse once the worker is initialized. */
       ready: /** @type {Promise<any>} */ (/** @type {unknown} */ (null)),
       latest: () => latest,
-      start: (/** @type {any} */ o) => unary("Start", {}, o),
-      pause: (/** @type {any} */ o) => unary("Pause", {}, o),
-      resume: (/** @type {any} */ o) => unary("Resume", {}, o),
-      reset: (/** @type {any} */ req = {}, /** @type {any} */ o) => unary("Reset", req, o),
-      step: (count = 1, /** @type {any} */ o) => unary("Step", { count }, o),
-      seek: (/** @type {{ time?: number, step?: number }} */ target, /** @type {any} */ o) => unary("Seek", target, o),
-      setSpeed: (/** @type {number} */ speed, /** @type {any} */ o) => unary("SetSpeed", { speed }, o),
+      start: (/** @type {any} */ o) => control("Start", {}, o),
+      pause: (/** @type {any} */ o) => control("Pause", {}, o),
+      resume: (/** @type {any} */ o) => control("Resume", {}, o),
+      reset: (/** @type {any} */ req = {}, /** @type {any} */ o) => control("Reset", req, o),
+      step: (count = 1, /** @type {any} */ o) => control("Step", { count }, o),
+      seek: (/** @type {{ time?: number, step?: number }} */ target, /** @type {any} */ o) => control("Seek", target, o),
+      setSpeed: (/** @type {number} */ speed, /** @type {any} */ o) => control("SetSpeed", { speed }, o),
       cancel: (reason = "", /** @type {any} */ o) => unary("Cancel", { reason }, o).then(r => { event({ address, type: "cancelled", detail: reason }); return r; }),
       dispose: (/** @type {any} */ o) => unary("Dispose", {}, o),
       inspect: (recording = false, /** @type {any} */ o) => unary("Inspect", { recording }, o),
@@ -1446,7 +1943,11 @@
       /** Called at most once per animation frame with the latest snapshot (requestAnimationFrame-aligned). */
       onFrame(/** @type {(s: any) => void} */ fn) {
         frameListeners.add(fn);
-        if (latest && !closed) { frameDirty = true; if (!frame) frame = raf(flushFrame); }
+        if (latest && !closed) {
+          frameDirty = true;
+          if (sync) sync.scheduleFrame();
+          else if (!frame) frame = raf(() => flushFrame());
+        }
         return () => { frameListeners.delete(fn); };
       },
       /**
@@ -1658,6 +2159,7 @@
       close(/** @type {{ timeout?: number }} */ o = {}) {
         if (closing) return closing;
         if (closed) return (closing = Promise.resolve());
+        if (sync && !sync.closed) return sync.leave(o);
         const t = o.timeout ?? closeTimeout;
         // Free the locator at once: a re-entered slide's new instance takes it over while this one shuts down.
         if (registry.get(address) === handle) registry.delete(address);
@@ -1673,6 +2175,9 @@
       },
       stats: () => ({ ...stats, rpc: { ...stats.rpc }, calls: stats.calls.slice(), snapshots: { ...stats.snapshots } }),
     };
+    sync?.join(name, timeout, step => unary("Seek", { step }), snap => {
+      if (frameListeners.size) { frameDirty = true; flushFrame(snap); }
+    });
     registry.set(address, handle);
     event({ address, type: "created", detail: typeof opts.model === "string" ? opts.model : "" });
 
@@ -1693,36 +2198,213 @@
         ch.call(`/${SERVICE}/WatchState`, base("WatchState"), {
           delivery: opts.delivery?.mode === "queue" ? "QUEUE" : "COALESCE", window: opts.delivery?.window ?? 2,
           maxQueue: opts.delivery?.maxQueue ?? 8, maxRateHz: opts.delivery?.maxRateHz ?? 0,
-        }, { onMessage: deliver }).catch(() => {});
+        }, { onMessage: deliver }).catch(e => sync?.abort(e));
       }
       return res;
     })();
     handle.ready.catch(e => { if (!closed) { status = "FAILED"; event({ address, type: "init-failed", detail: e.message }); } });
     return handle;
   }
+
+  /**
+   * Drive paused fixed-step workers to common integer checkpoints. A Seek reply and its
+   * WatchState snapshot travel independently, so neither alone releases a frame.
+   * @param {Record<string, any>} sims @param {(error: SimError) => void} report
+   * @param {(options?: {timeout?: number}) => Promise<void>} leave
+   */
+  function groupClock(sims, report, leave) {
+    /** @type {{name: string, seek: (step: number) => Promise<any>, draw: (snapshot: any) => void, stride: number}[]} */
+    const members = [];
+    const listeners = new Set();
+    let hz = 0, step = 0, target = 0, running = false, closed = false, due = 0, snapshotTimeout = 0;
+    let timer = /** @type {any} */ (null), frame = /** @type {any} */ (null);
+    /** @type {Record<string, any> | null} */
+    let matched = null;
+    /** @type {Promise<void> | null} */
+    let busy = null;
+    /** @type {{resolve: () => void, reject: (e: SimError) => void} | null} */
+    let waiting = null;
+    const position = () => ({ step, time: hz ? step / hz : 0 });
+    const scheduleFrame = () => {
+      if (closed || !matched || frame !== null) return;
+      frame = raf(() => {
+        frame = null;
+        const batch = matched;
+        if (!batch || closed) return;
+        for (const m of members) if (!closed) m.draw(batch[m.name]);
+        for (const fn of [...listeners]) {
+          if (closed) break;
+          try { fn(batch, position()); } catch (error) { setTimeout(() => { throw error; }); }
+        }
+      });
+    };
+    const close = (error = fail("CANCELLED", "group clock closed")) => {
+      closed = true;
+      running = false;
+      clearTimeout(timer);
+      if (frame !== null) caf(frame);
+      listeners.clear();
+      matched = null;
+      waiting?.reject(error);
+    };
+    const abort = (/** @type {SimError} */ error) => {
+      if (closed) return;
+      if (!(error instanceof SimError)) error = fromStatus(toStatus(error));
+      close(error);
+      report(error);
+    };
+    const check = () => {
+      if (closed || !hz || (busy && !waiting)) return;
+      const batch = /** @type {Record<string, any>} */ ({});
+      for (const { name, stride } of members) {
+        const sim = sims[name], snap = sim.latest();
+        if (!snap || snap.runId !== sim.runId) return;
+        if (snap.error || !["READY", "PAUSED"].includes(snap.status))
+          return abort(fail("FAILED_PRECONDITION", `${name}: ${snap.error || snap.status}`));
+        if (snap.position.step !== target * stride) return;
+        batch[name] = snap;
+      }
+      step = target;
+      matched = Object.freeze(batch);
+      waiting?.resolve();
+      scheduleFrame();
+    };
+    const move = async (/** @type {number} */ next) => {
+      target = next;
+      if (next !== step) {
+        await Promise.all(members.map(async m => {
+          const result = await m.seek(next * m.stride);
+          if (!result.exact) throw fail("FAILED_PRECONDITION", `${m.name}: ${result.reason}`);
+        }));
+      }
+      if (closed) throw fail("CANCELLED", "group clock closed");
+      let timeout;
+      try {
+        await new Promise((resolve, reject) => {
+          waiting = { resolve: () => resolve(undefined), reject };
+          timeout = setTimeout(() => reject(fail("DEADLINE_EXCEEDED", `missing synchronized snapshots at step ${target}`)), snapshotTimeout);
+          check();
+        });
+      } finally { clearTimeout(timeout); waiting = null; }
+    };
+    const advance = async (/** @type {number} */ next) => {
+      if (closed || busy || !hz) throw fail("FAILED_PRECONDITION", "group clock is not idle");
+      if (!Number.isSafeInteger(next) || next < 0 || members.some(m => !Number.isSafeInteger(next * m.stride)))
+        throw fail("INVALID_ARGUMENT", "group step must be a nonnegative safe integer for every worker");
+      if (next < step && members.some(m => !sims[m.name].capabilities.backwardSeek))
+        throw fail("FAILED_PRECONDITION", "not all group members support backward seek");
+      try { busy = move(next); await busy; }
+      catch (error) { abort(error); throw error; }
+      finally { busy = null; }
+    };
+    // Only one batch in flight. Slow groups slow together rather than queueing missed ticks.
+    const schedule = () => {
+      due = Math.max(now(), due + 1000 / hz);
+      timer = setTimeout(async () => {
+        if (!running) return;
+        try { await advance(step + 1); } catch (error) { abort(error); return; }
+        if (running) schedule();
+      }, Math.max(0, due - now()));
+    };
+    const clock = {
+      get hz() { return hz; }, get running() { return running; }, get position() { return position(); },
+      start() {
+        if (running) return;
+        if (closed || busy || !hz) throw fail("FAILED_PRECONDITION", "group clock is not idle");
+        running = true;
+        due = now();
+        schedule();
+      },
+      async pause() { running = false; clearTimeout(timer); await busy; },
+      async seek(/** @type {number} */ next) {
+        if (running) throw fail("FAILED_PRECONDITION", "pause the group before seeking");
+        await advance(next);
+      },
+      async step(count = 1) {
+        if (!Number.isSafeInteger(count) || count < 1) throw fail("INVALID_ARGUMENT", "step count must be a positive integer");
+        await clock.seek(step + count);
+      },
+      onFrame(/** @type {Function} */ fn) {
+        listeners.add(fn);
+        scheduleFrame();
+        return () => listeners.delete(fn);
+      },
+    };
+    return {
+      clock, check, scheduleFrame, abort, close, leave, get closed() { return closed; },
+      join(/** @type {string} */ name, /** @type {number} */ timeout, /** @type {(step: number) => Promise<any>} */ seek, /** @type {(snap: any) => void} */ draw) {
+        members.push({ name, seek, draw, stride: 0 });
+        snapshotTimeout = Math.max(snapshotTimeout, timeout > 0 ? timeout : 5000);
+      },
+      async open() {
+        if (!members.length) throw fail("INVALID_ARGUMENT", "sync needs at least one simulator");
+        for (const m of members) {
+          const { model, dt } = sims[m.name].capabilities;
+          const rate = Math.round(1 / dt);
+          if (model !== "FIXED_STEP" || !Number.isSafeInteger(rate) || rate < 1 || dt !== 1 / rate)
+            throw fail("INVALID_ARGUMENT", `${m.name}: sync requires a fixed step at an integer rate`);
+          m.stride = rate;
+          // Greatest common divisor: e.g. 100 and 60 steps/s meet 20 times/s.
+          let b = rate;
+          while (b) [hz, b] = [b, hz % b];
+        }
+        for (const m of members) m.stride /= hz;
+        await advance(0);
+      },
+    };
+  }
+
   /**
    * Ties simulators to a Cracktro slide: created (fresh workers) and initialized on enter, closed on leave within
    * `closeTimeout`, then terminated. Rapid navigation is safe: a newer enter or a leave invalidates pending setup.
-   * @param {any} slide @param {{ sims: Record<string, any>, autostart?: boolean, ready?: (sims: Record<string, any>, slide: any) => void, closeTimeout?: number }} spec
+   * @param {any} slide @param {CracktroDeck.Sim.AttachSpec} spec
    */
   function attach(slide, spec) {
     if (!slide || !spec || !spec.sims) throw fail("INVALID_ARGUMENT", "attach(slide, { sims: { name: options } })");
     const enter = slide.enter, leave = slide.leave;
     let generation = 0;
+    let teardown = Promise.resolve();
     /** @type {Record<string, any> | null} */
     let live = null;
+    /** @type {ReturnType<typeof groupClock> | null} */
+    let sync = null;
     const group = {
       get sims() { return live; },
+      get clock() { return sync?.clock ?? null; },
       async open() {
         const g = ++generation;
         if (live) await shut();
         if (g !== generation) return;
         /** @type {Record<string, any>} */
         const sims = {};
+        const report = (/** @type {SimError} */ error) => {
+          if (g !== generation) return;
+          shut();
+          event({ address: slide.id, type: "sync-failed", detail: error.message });
+          if (!spec.onError) console.error("CracktroSim sync:", error);
+          else try { spec.onError(error); } catch (e) { setTimeout(() => { throw e; }); }
+        };
+        const coordinator = sync = spec.sync ? groupClock(sims, report, group.close) : null;
         for (const [name, o] of Object.entries(spec.sims)) {
-          try { sims[name] = create({ closeTimeout: spec.closeTimeout, ...o, name, slide: slide.id || "" }); } catch (e) { sims[name] = { name, status: "FAILED", error: e, closed: true }; }
+          try { sims[name] = create({ closeTimeout: spec.closeTimeout, ...o, name, slide: slide.id || "" }, coordinator); } catch (e) { sims[name] = { name, status: "FAILED", error: e, closed: true }; }
         }
         live = sims;
+        if (coordinator) {
+          try {
+            await Promise.all(Object.values(sims).map(s => s.ready ?? Promise.reject(s.error)));
+            if (g !== generation) return;
+            await coordinator.open();
+            if (g !== generation) return;
+            if (spec.autostart !== false) coordinator.clock.start();
+            spec.ready?.(sims, slide, coordinator.clock);
+          } catch (error) {
+            if (g !== generation) return;
+            coordinator.abort(error);
+            await teardown;
+            throw error;
+          }
+          return;
+        }
         await Promise.allSettled(Object.values(sims).map(async s => {
           if (!s.ready) return;
           await s.ready;
@@ -1731,15 +2413,18 @@
         if (g !== generation) return;
         spec.ready?.(sims, slide);
       },
-      async close() {
+      close(/** @type {{ timeout?: number }} */ options = {}) {
         generation++;
-        await shut();
+        return shut(options);
       },
     };
-    async function shut() {
+    function shut(/** @type {{ timeout?: number }} */ options = {}) {
       const sims = live;
       live = null;
-      if (sims) await Promise.all(Object.values(sims).map(s => s.close ? s.close() : undefined));
+      sync?.close();
+      sync = null;
+      if (sims) teardown = Promise.all(Object.values(sims).map(s => s.close?.(options))).then(() => {});
+      return teardown;
     }
     slide.enter = function (/** @type {number} */ dir) {
       const r = enter?.call(this, dir);
@@ -1759,8 +2444,6 @@
   if (typeof root.addEventListener === "function" && typeof root.document !== "undefined")
     root.addEventListener("pagehide", () => { closeAll({ timeout: 0 }); });
 
-  // This script's URL, readable only while it first runs: knobs.js (the control kit) is loaded from beside it.
-  const SIM_SRC = String(root.document?.currentScript?.src || "");
   /** @type {Promise<any> | null} */
   let knobsLoading = null;
   /**
@@ -1774,7 +2457,7 @@
     if (!doc?.createElement) return Promise.reject(fail("UNAVAILABLE", "knobs() requires a document"));
     knobsLoading = new Promise((ok, no) => {
       const s = doc.createElement("script");
-      s.src = new URL("knobs.js", SIM_SRC || root.location?.href).href;
+      s.src = new URL("knobs.js", SELF_URL || root.location?.href).href;
       s.async = true;
       s.onload = () => (root.CracktroKnobs ? ok(root.CracktroKnobs) : no(fail("UNAVAILABLE", "knobs.js did not define CracktroKnobs")));
       s.onerror = () => no(fail("UNAVAILABLE", `could not load ${s.src}`));
@@ -1830,12 +2513,47 @@
     return sim.seek(m[1] === "step" ? { step: Math.floor(Number(m[2])) } : { time: Number(m[2]) });
   }
 
+  const G = /** @type {any} */ (root);
+  if (typeof G.WorkerGlobalScope === "function" && root instanceof G.WorkerGlobalScope && String(G.name || "").startsWith(WORKER_PREFIX)) workerBoot(root);
+
+  function statisticalOptions(engine, config) {
+    const file = engine === "monteCarlo" ? "monte-carlo.js" : `${engine}.js`;
+    const source = config?.data;
+    if (source && typeof source === "object" && ("indices" in source || "size" in source)) {
+      const kind = "indices" in source ? "Sample" : "Population";
+      if (!statistics.catalog[engine].inputs.includes(kind)) invalidStat(`${engine} does not accept ${kind}`);
+      config = { ...config, data: statistics.dataset(source) };
+    }
+    const origin = config?.data?.source?.engine;
+    if (origin) statistics.checkRows(origin, engine);
+    return { model: SELF_URL ? new URL(file, SELF_URL).href : file, config };
+  }
+
   return {
     Code, CODES, SimError, CancelToken, STATUS, CONTRACT, SERVICE, METHODS,
-    compile, coerce, toJson, fromJson, toProto, serve, channel, prng,
-    simulator, host, create, attach, closeAll, diagnostics, find, goto, knobs, CONTROLS,
+    compile, coerce, toJson, fromJson, toProto, serve, channel, prng, distributionType, validateDistribution, sample,
+    statistics, operator, simulator, host, create, attach, closeAll, diagnostics, find, goto, knobs, CONTROLS,
+    population: (/** @type {CracktroDeck.Sim.PopulationConfig} */ config) => statisticalOptions("population", config),
+    inference: (/** @type {CracktroDeck.Sim.InferenceConfig} */ config) => statisticalOptions("inference", config),
+    bayes: (/** @type {CracktroDeck.Sim.BayesConfig} */ config) => statisticalOptions("bayes", config),
+    regression: (/** @type {CracktroDeck.Sim.RegressionConfig} */ config) => statisticalOptions("regression", config),
+    causal: (/** @type {CracktroDeck.Sim.CausalConfig} */ config) => statisticalOptions("causal", config),
+    /** Worker model options for create() or attach(); only the declaration crosses the wire. */
+    pipeline: (/** @type {CracktroDeck.Sim.PipelineConfig | CracktroDeck.Sim.WorkflowConfig} */ config) => ({
+      model: SELF_URL ? new URL("pipeline.js", SELF_URL).href : "pipeline.js", config,
+    }),
+    agents: (/** @type {CracktroDeck.Sim.AgentsConfig} */ config) => ({
+      model: SELF_URL ? new URL("agents.js", SELF_URL).href : "agents.js", config,
+    }),
+    dynamics: (/** @type {CracktroDeck.Sim.DynamicsConfig} */ config) => ({
+      model: SELF_URL ? new URL("dynamics.js", SELF_URL).href : "dynamics.js", config,
+    }),
+    monteCarlo: (/** @type {CracktroDeck.Sim.MonteCarloConfig} */ config) => statisticalOptions("monteCarlo", config),
+    pde1d: (/** @type {CracktroDeck.Sim.Pde1dConfig} */ config) => ({
+      model: SELF_URL ? new URL("pde1d.js", SELF_URL).href : "pde1d.js", config,
+    }),
     /** Turns expensive instrumentation (per-call log, snapshot sizes) on or off for every simulator. */
     instrument: (/** @type {boolean} */ on = true) => { instrumentAll = !!on; return instrumentAll; },
-    _internal: { bootstrap, yieldTask },
+    _internal: { modelFile, workerBoot, yieldTask },
   };
 });

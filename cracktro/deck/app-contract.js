@@ -149,18 +149,23 @@ window.CracktroDeck.slide({
       rules.forEach((r, j) => r.classList.toggle("on", j === BAD[i].rule));
     };
     const place = (g, x, y) => g.setAttribute("transform", `translate(${x.toFixed(1)} ${y})`);
+    const placeCrate = (c, i, x) => {
+      place(c.g, x, c.y);
+      c.g.classList.toggle("home", x >= CROSS);
+      slots[i].lastElementChild.style.display = x + CW > CROSS ? "none" : "";
+    };
     const lit = (i, on) => posts[i].classList.toggle("on", on);
     const frame = e => {
       const still = D.reducedMotion();
       if (step === 0) {
-        crates.forEach((c, i) => { place(c.g, 0, c.y); c.g.classList.remove("home"); lit(i, false); });
+        crates.forEach((c, i) => { placeCrate(c, i, 0); lit(i, false); });
         bad.g.setAttribute("opacity", 0); stamp.setAttribute("opacity", 0); tests.setAttribute("opacity", 0);
         rules.forEach(r => r.classList.remove("on", "armed"));
         lit(4, false);
         return;
       }
       if (step === 1) {
-        crates.forEach((c, i) => { place(c.g, 0, c.y); c.g.classList.remove("home"); lit(i, false); });
+        crates.forEach((c, i) => { placeCrate(c, i, 0); lit(i, false); });
         tests.setAttribute("opacity", 0);
         rules.forEach(r => r.classList.remove("armed"));
         bad.g.setAttribute("opacity", 1);
@@ -183,8 +188,7 @@ window.CracktroDeck.slide({
       const t = still ? CROSS_END : e;
       crates.forEach((c, i) => {
         const k = ease((t - i * GAP) / MOVE);
-        place(c.g, k * CROSS, c.y);
-        c.g.classList.toggle("home", k >= 1);
+        placeCrate(c, i, k * CROSS);
         lit(i, k > .1 && k < .9);
       });
       tests.setAttribute("opacity", t >= CROSS_END ? 1 : 0);
@@ -207,7 +211,7 @@ window.CracktroDeck.slide({
       steps() { return [step, 2]; },
       remaining() { return step === 2 && !D.reducedMotion() ? Math.max(0, CROSS_END - (D.now() - t0)) : 0; },
       tick(t) { frame(Math.max(0, t - t0)); },
-      still() { go(2); step = 2; crates.forEach((c, i) => { place(c.g, CROSS, c.y); c.g.classList.add("home"); lit(i, false); }); tests.setAttribute("opacity", 1); },
+      still() { go(2); frame(CROSS_END); },
     };
   },
 });

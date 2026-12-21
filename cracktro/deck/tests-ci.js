@@ -10,7 +10,7 @@ window.CracktroDeck.slide({
     .tc-head h2 { margin: 0; font: 700 84px/1.05 var(--display); color: #f0f6fc; }
     .tc-lede { margin: 0; min-height: 44px; color: #c9d1d9; font: 500 34px/1.25 var(--sans); }
     .tc-line { position: absolute; left: 110px; top: 292px; width: 1700px; height: 236px; }
-    .tc-st { position: absolute; top: 0; width: 300px; height: 170px; box-sizing: border-box; padding: 18px 20px;
+    .tc-st { position: absolute; top: 0; width: 300px; height: 170px; box-sizing: border-box; padding: 18px 12px;
       display: grid; align-content: start; gap: 8px; border-radius: 18px; background: #0b1426d9;
       box-shadow: inset 0 0 0 2px #1f3a66; transition: box-shadow .35s, background .35s; }
     .tc-st b { display: flex; align-items: center; gap: 12px; color: #f0f6fc; font: 700 34px/1.1 var(--sans); white-space: nowrap; }

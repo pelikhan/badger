@@ -15,26 +15,11 @@
   const ALWAYS = new Set(["font-size", "font-weight", "line-height", ...["top", "right", "bottom", "left"].flatMap(s => [`margin-${s}`, `padding-${s}`])]);
   const DROP = new Set(["script", "style", "noscript", "template", "dialog", "iframe", "video", "audio", "object", "embed"]);
 
-  // Default computed styles per element type, read in a hidden same-origin frame without the deck's CSS.
-  /** @type {HTMLIFrameElement | null} */
-  let frame = null;
+  // A shadow tree isolates probes from deck selectors without navigating an iframe
+  // (embedded WebKit can block about:srcdoc). Reset inherited styles inside it too.
+  /** @type {HTMLDivElement | null} */
+  let sandbox = null;
   const defaults = new Map();
-  /** @returns {Document} */
-  const sandbox = () => {
-    if (!frame?.isConnected) {
-      frame = document.createElement("iframe");
-      frame.setAttribute("aria-hidden", "true");
-      frame.tabIndex = -1;
-      frame.style.cssText = "position:fixed;left:-10000px;top:0;width:400px;height:300px;border:0;visibility:hidden";
-      document.body.append(frame);
-      const d = frame.contentDocument;
-      d.open();
-      d.write("<!doctype html><html><head></head><body></body></html>");
-      d.close();
-      defaults.clear();
-    }
-    return frame.contentDocument;
-  };
   /** @param {CSSStyleDeclaration} cs */
   const read = cs => {
     const m = new Map();
@@ -46,12 +31,22 @@
     const key = `${ns} ${tag}`;
     let d = defaults.get(key);
     if (d) return d;
-    const doc = sandbox(),
-      probe = doc.createElementNS(ns || XHTML, tag),
-      host = ns === SVGNS && tag !== "svg" ? doc.body.appendChild(doc.createElementNS(SVGNS, "svg")) : doc.body;
+    // A quirks-mode deck cannot supply standards-mode defaults; inline all its styles instead.
+    if (document.compatMode !== "CSS1Compat") return new Map();
+    if (!sandbox?.isConnected) {
+      const host = document.createElement("div");
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;left:-10000px;top:0;opacity:0;pointer-events:none";
+      sandbox = document.createElement("div");
+      sandbox.style.cssText = "all:initial;direction:ltr;display:block;width:400px";
+      host.attachShadow({ mode: "closed" }).append(sandbox);
+      document.body.append(host);
+    }
+    const probe = document.createElementNS(ns || XHTML, tag),
+      host = ns === SVGNS && tag !== "svg" ? sandbox.appendChild(document.createElementNS(SVGNS, "svg")) : sandbox;
     host.append(probe);
-    d = read(doc.defaultView.getComputedStyle(probe));
-    (host === doc.body ? probe : host).remove();
+    d = read(getComputedStyle(probe));
+    (host === sandbox ? probe : host).remove();
     defaults.set(key, d);
     return d;
   };
@@ -159,7 +154,10 @@
                 fr.readAsDataURL(b);
               })
           )
-          .catch(() => null)
+          .catch(() => {
+            cache.delete(url);
+            return null;
+          })
       );
     return cache.get(url);
   };
@@ -197,7 +195,11 @@
     }
   };
 
-  const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const replaceCssUrls = (value, replacements) =>
+    value.replace(/url\((["']?)(.*?)\1\)/g, (all, _quote, url) => {
+      const data = replacements.get(url);
+      return data ? `url("${data}")` : all;
+    });
   /**
    * Draws `el` as one frame at width x height (stage units): its current computed styles, so finish or hold its
    * animations first. `skip` drops elements (and their subtrees) from the picture.
@@ -208,15 +210,22 @@
   async function picture(el, { width, height, skip }) {
     /** @type {Ctx} */
     const ctx = { urls: new Set(), css: "", n: 0, raster: 0, skip };
-    const root = /** @type {Element} */ clone(el, null, ctx);
+    const root = /** @type {Element} */ (clone(el, null, ctx));
     root.setAttribute("style", `${root.getAttribute("style")}position:absolute;left:0;top:0;right:auto;bottom:auto;margin:0;width:${width}px;height:${height}px;transform:none;visibility:visible;`);
     const wrap = document.createElementNS(XHTML, "div");
     wrap.setAttribute("style", `position:relative;width:${width}px;height:${height}px;overflow:hidden;margin:0`);
     const style = document.createElementNS(XHTML, "style");
     wrap.append(style, root);
     // url(#id) and href="#id" references to definitions outside the element (a shared sprite or gradient) ride along
-    const ser = new XMLSerializer();
-    const refs = new Set([...ser.serializeToString(root).matchAll(/(?:url\(&quot;#|href="#)([^&"]+)/g)].map(r => r[1]));
+    const refs = new Set();
+    for (const node of [root, ...root.querySelectorAll("*")]) {
+      for (const attr of node.attributes) {
+        if ((attr.name === "href" || attr.name === "xlink:href") && attr.value.startsWith("#")) refs.add(attr.value.slice(1));
+        for (const [, , url] of attr.value.matchAll(/url\((["']?)(.*?)\1\)/g)) {
+          if (url.startsWith("#")) refs.add(url.slice(1));
+        }
+      }
+    }
     const defs = [];
     for (const id of refs) {
       let found = null;
@@ -235,20 +244,48 @@
       wrap.append(svg);
     }
     style.textContent = `${await fontCss()}\n*,*::before,*::after{animation:none!important;transition:none!important}\n${ctx.css}`;
-    let markup = ser.serializeToString(wrap);
+    const replacements = new Map();
     for (const u of ctx.urls) {
       const d = await dataUrl(u);
-      if (d) markup = markup.split(esc(u)).join(esc(d));
+      if (d) replacements.set(u, d);
     }
-    const svg = `<svg xmlns="${SVGNS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${markup}</foreignObject></svg>`;
+    for (const node of [wrap, ...wrap.querySelectorAll("*")]) {
+      // Never publish an empty frame with only its disclosure left behind.
+      if (node.localName === "img" && !replacements.has(node.getAttribute("src"))) {
+        const frame = node.closest("[data-ct-image]");
+        if (frame) throw new Error(`could not embed image "${frame.getAttribute("data-ct-image")}"; serve the deck over HTTP and check the asset`);
+      }
+      for (const attr of [...node.attributes]) {
+        const data = replacements.get(attr.value);
+        if (data && ["src", "href", "xlink:href"].includes(attr.name)) node.setAttribute(attr.name, data);
+        else if (attr.name === "style") node.setAttribute("style", replaceCssUrls(attr.value, replacements));
+      }
+      if (node.namespaceURI === XHTML && node.localName === "style") {
+        node.textContent = replaceCssUrls(node.textContent, replacements);
+      }
+    }
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("xmlns", SVGNS);
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", String(height));
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const foreignObject = document.createElementNS(SVGNS, "foreignObject");
+    foreignObject.setAttribute("x", "0");
+    foreignObject.setAttribute("y", "0");
+    foreignObject.setAttribute("width", String(width));
+    foreignObject.setAttribute("height", String(height));
+    foreignObject.append(wrap);
+    svg.append(foreignObject);
+    const ser = new XMLSerializer();
     const img = new Image(width, height);
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ser.serializeToString(svg))}`;
     await img.decode().catch(
       () =>
         new Promise((ok, no) => {
-          if (img.complete && img.naturalWidth) return ok(null);
+          const failed = () => no(new Error("the slide picture did not load"));
+          if (img.complete) return img.naturalWidth ? ok(null) : failed();
           img.onload = ok;
-          img.onerror = () => no(new Error("the slide picture did not load"));
+          img.onerror = failed;
         })
     );
     if (ctx.raster || ctx.urls.size) await settle(img, width, height);
