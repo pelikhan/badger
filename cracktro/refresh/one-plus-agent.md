@@ -72,6 +72,10 @@ hover/focus each unit for its tooltip, check light mode and reduced motion, and 
 {
   "id": "one-plus-agent",
   "heading": "11 of 12 PRs merged",
+  "spatial": {
+    "candidate": false,
+    "reason": "The small measured PR unit chart is most legible on one aligned plane."
+  },
   "kicker": "Repository activity",
   "workflows": [
     "copilot-swe-agent"
@@ -319,6 +323,10 @@ hover/focus each unit for its tooltip, check light mode and reduced motion, and 
     "patterns": [
       "accumulation"
     ],
+    "engines": {
+      "considered": ["plot", "matrix"],
+      "reason": "Plot handles the unit chart's aligned counts and state progression; Matrix would be suitable for the author/state grouping but adds no new reading."
+    },
     "inventory": "5 of 15 slides classified (four-offline-apps, factory-mindset, microcode, quantum-diffusion, inspiration); none uses unit-chart; automation band neighbours are unclassified stubs."
   }
 }

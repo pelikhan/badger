@@ -15,11 +15,11 @@ automation, shipping, tests, CI, deploy, safety, pull requests
 
 #### Rank
 
-total: 63.6
-scores: thesis 2, arc 3, focus 3, encoding 1, evidence 1, voice 3, memorability 0
-fingerprint: 9a1ae95aee9a
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 5cbf4b799bed
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The question makes a clean chapter turn, but five interchangeable agenda cards preview unsourced counts rather than showing what keeps the apps apart.
-fix: Illustration — “Automate the checks, then pick up the badge”: replace the cards with four sealed folders passing through one gate into a handheld badge.
-
+ranked: 2026-12-30
+why: The five-step band header clearly previews the shipping mechanism behind the deck.
+fix: Use a swimlane of maintainer and agent responsibilities instead of the card rail if more rollout steps are added.

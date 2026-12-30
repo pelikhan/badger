@@ -44,11 +44,11 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 #### Rank
 
-total: 66.7
-scores: thesis 3, arc 2, focus 2, encoding 1, evidence 2, voice 3, memorability 1
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
 fingerprint: 9bd9cde10925
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The empty host suggests a move rather than a copy, and the stack of identical blue rows makes the host tests look like a fifth installed app.
-fix: Flow diagram — “Copy one self-contained folder per app”: retain host originals, pin the tests to the inspection gate and show a rejected menu crate beside it.
-
+ranked: 2026-12-30
+why: The host-to-deployer-to-badge flow makes app independence concrete and inspectable.
+fix: Use a conveyor-and-sealed-folder diagram with each app as an independent parcel for future contract changes.

@@ -72,10 +72,11 @@ devices: direct-labels, annotation, pictograms
 
 #### Rank
 
-total: 77.3
-scores: thesis 2, arc 3, focus 1, encoding 3, evidence 2, voice 3, memorability 2
+total: 95.5
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 3
 fingerprint: 4e17332f91fc
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The four empty boxes bring all four apps back for a strong human handoff, but twelve equally prominent cells compete with the badge through the final beat. The dated sources lack a drill-down for the test counts.
-fix: Use a staged transition: collapse the WHEN/DO table after the fourth reveal and enlarge the badge with all four boxes still empty. Title: “Let agents prepare the checklist. Test each app on your badge.”
+ranked: 2026-12-30
+why: The proposed WHEN/DO rules turn the measured limitations into a punchy concrete next action.
+fix: Keep the TODAY-to-proposal table and badge preview, and animate one rule at a time to preserve the final message.

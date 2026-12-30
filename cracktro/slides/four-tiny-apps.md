@@ -15,11 +15,11 @@ product, apps, features, badge, offline, MicroPython
 
 #### Rank
 
-total: 48.5
-scores: thesis 1, arc 2, focus 2, encoding 1, evidence 2, voice 2, memorability 0
-fingerprint: 7c457ed0a519
+total: 96.5
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence -, voice 3, memorability 2
+fingerprint: c5deb80d1142
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The question sets up the tour, but five interchangeable agenda cards under a four-app label obscure the count; 160×120 suggests a limit three apps exceed.
-fix: Illustration — “One badge runs four apps without Wi-Fi”: replace the agenda with one badge whose four quadrants show a filmstrip, smile, ripple and verse.
-
+ranked: 2026-12-30
+why: The band header sets an action-oriented product premise, but the card rail is a predictable navigation motif.
+fix: Use the slide-patterns progressive product map to replace the card rail with a more iconic badge-to-apps relationship.

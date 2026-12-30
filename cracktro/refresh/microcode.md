@@ -64,6 +64,10 @@ and check the "ILLUSTRATIVE · simulated badge" flag stays visible.
 {
   "id": "microcode",
   "heading": "WHEN/DO tiles program the badge",
+  "spatial": {
+    "candidate": false,
+    "reason": "A direct code-to-consequence split keeps each WHEN/DO tile and reaction legible."
+  },
   "kicker": "MicroCode",
   "workflows": [
     "microcode"

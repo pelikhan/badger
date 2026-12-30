@@ -78,11 +78,11 @@ devices: direct-labels, annotation, highlight
 
 #### Rank
 
-total: 68.2
-scores: thesis 2, arc 3, focus 2, encoding 2, evidence 1, voice 2, memorability 2
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
 fingerprint: 068bebe07ddb
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: Repeated words in gold make the poet’s limits visible, but the checklist gives no evaluation sample or run source for 99.96%; matching training does not answer whether the poems are good.
-fix: Highlight + annotation — “The badge writes offline with just 64 words”: connect each repeated pair, replace the duplicate parameter count with the vocabulary limit and source the checks with run, sample and gates.
-
+ranked: 2026-12-30
+why: A recreated poem beside the parameter and memory breakdown makes a tiny model concrete.
+fix: Use the typewriter-stream plus dot-plot technique to tie generated words directly to model size.

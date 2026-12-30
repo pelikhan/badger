@@ -46,11 +46,11 @@ devices: annotation, direct-labels
 
 #### Rank
 
-total: 97
-scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 2
+total: 95.5
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 3
 fingerprint: 8f733b569793
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: One white ripple against twelve matching pulses makes local versus shared behavior legible; the dial’s twelve coincident dots look like one unexplained dot in the still.
-fix: Staged transition + direct labels — “Twelve badges find one beat without pairing”: ghost the starting phases and label the merged dot “12 together” at convergence.
-
+ranked: 2026-12-30
+why: The badge grid and ring diagram turn phase synchronization into a strong, memorable visual mechanism.
+fix: Keep the ring as the stable comparison anchor and show scatter only as an intervention control.

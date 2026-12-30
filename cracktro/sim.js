@@ -1,7 +1,7 @@
 /// <reference path="./runtime.d.ts" />
 /* Cracktro micro-simulators: computational models that run in dedicated Web Workers and publish state to slides.
  *
- * One classic script serves both sides of a strict gRPC-style contract (cracktro.sim.v1.Simulator, see sim.proto):
+ * One ES module serves both sides of a strict gRPC-style contract (cracktro.sim.v1.Simulator, see sim.proto):
  *   - Window (slide authors):  CracktroSim.create(), CracktroSim.attach(slide, ...), CracktroSim.diagnostics().
  *   - Worker (simulator authors): CracktroSim.simulator({ service, types, state, init, step, publicState, ... }).
  * The window side never runs simulation code: it only spawns workers, sends typed RPCs and delivers snapshots.
@@ -9,17 +9,13 @@
  * server streaming (WatchState). Every frame is JSON text and payloads use the proto3 JSON mapping (no binary
  * encoding); they are validated against message descriptors on both sides. No dependencies.
  *
- * Browser: window.CracktroSim (load after runtime.js with <script src>). Worker: this same file, started by
- * create() as `new Worker(<this script's URL>)`; it then loads the model, a same-origin .js file, with importScripts.
+ * Browser: window.CracktroSim (load after runtime.js as a module). Worker: this same file, started by
+ * create() as a module worker; it imports the slide's same-origin .js model before serving RPCs.
  * Cracktro never runs inline code: no function models, Blob or data: workers, eval or code strings.
- * Node: require()/import (tests and tools; see ../sim.mjs). Types: CracktroDeck.Sim in runtime.d.ts.
+ * Node: ESM (tests and tools; see ../sim.mjs). Types: CracktroDeck.Sim in runtime.d.ts.
  * Authoring guide: simulator.md beside this skill (skills/cracktro/simulator.md in the Cracktro repository).
  */
-(function (root, factory) {
-  const api = factory(root);
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else /** @type {any} */ (root).CracktroSim = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
+const CracktroSim = (function (root) {
   "use strict";
 
   const now = () => (typeof performance === "object" && performance && performance.now ? performance.now() : Date.now());
@@ -33,8 +29,8 @@
     try { performance.measure(`cracktro-sim ${name}`, { start, end: now(), detail }); } catch { /* older engines: no options form */ }
   };
 
-  // This script's URL, readable only while it first runs: simulator workers start from it and knobs.js sits beside it.
-  const SELF_URL = (() => { try { return String(root.document?.currentScript?.src || ""); } catch { return ""; } })();
+  // Node callers resolve model filenames against their own installed runtime.
+  const SELF_URL = root.location ? import.meta.url : "";
   const WORKER_PREFIX = "cracktro-sim:";
 
   // ---------- status codes (canonical gRPC) ----------
@@ -55,7 +51,7 @@
       if (details !== undefined) this.details = details;
     }
   }
-  const fail = (/** @type {string} */ name, /** @type {string} */ message, /** @type {any} */ details) => new SimError(Code[name], message, details);
+  const fail = (/** @type {string} */ name, /** @type {string} */ message, /** @type {any} */ details = undefined) => new SimError(Code[name], message, details);
   /** @param {any} e @returns {{ code: number, message: string, details?: any }} */
   const toStatus = e => e instanceof SimError || (e && typeof e.code === "number" && e.name === "SimError")
     ? { code: e.code, message: e.message, ...(e.details !== undefined ? { details: e.details } : {}) }
@@ -442,7 +438,7 @@
       /** @type {any} */
       let timer;
       if (msg.t > 0) timer = setTimeout(() => token.cancel(fail("DEADLINE_EXCEEDED", `deadline of ${msg.t}ms exceeded`)), msg.t);
-      const done = (/** @type {any} */ status, /** @type {any} */ payload) => {
+      const done = (/** @type {any} */ status, /** @type {any} */ payload = undefined) => {
         clearTimeout(timer);
         finish(id, status, payload);
       };
@@ -1684,30 +1680,31 @@
     if (!opts.model) throw fail("INVALID_ARGUMENT", "create() needs a model (the URL of a .js file) or a worker factory");
     if (typeof opts.model !== "string") modelFile(opts.model, "");
     if (typeof root.Worker !== "function") throw fail("UNAVAILABLE", "Web Workers are unavailable; simulators never run on the main thread");
-    if (!SELF_URL) throw fail("UNAVAILABLE", "load engine/sim.js with <script src> so simulator workers can start from it");
+    if (!SELF_URL) throw fail("UNAVAILABLE", "load engine/sim.js as a browser module so simulator workers can start from it");
     const file = modelFile(opts.model, root.location?.href || SELF_URL);
     if (new URL(file).origin !== new URL(SELF_URL).origin) throw fail("INVALID_ARGUMENT", "a simulator model must share engine/sim.js's origin");
-    const w = new root.Worker(SELF_URL, { name: `${WORKER_PREFIX}${opts.name || "sim"}` });
-    w.postMessage(frame({ k: "load", file }));
-    return w;
+    const url = new URL(SELF_URL);
+    url.searchParams.set("model", file);
+    return new root.Worker(url, { type: "module", name: `${WORKER_PREFIX}${opts.name || "sim"}` });
   }
   /**
-   * Worker side of spawn(): the first frame names the model file; it must be a same-origin .js file, then it is
-   * imported once and calls CracktroSim.simulator(). Anything else is a fatal frame.
+   * Only the worker URL selects the reviewed model. Buffer early RPCs until it registers.
    * @param {any} scope
    */
-  function workerBoot(scope) {
-    const once = (/** @type {MessageEvent} */ e) => {
-      scope.removeEventListener("message", once);
-      try {
-        const msg = parseFrame(e.data);
-        if (!msg || msg.k !== "load") throw fail("FAILED_PRECONDITION", "a simulator worker must first receive its model file");
-        scope.importScripts(modelFile(msg.file, scope.location.href));
-      } catch (err) {
-        scope.postMessage(frame({ k: "fatal", s: toStatus(err) }));
-      }
-    };
-    scope.addEventListener("message", once);
+  async function workerBoot(scope, load = (/** @type {string} */ file) => import(file)) {
+    const pending = [];
+    const enqueue = (/** @type {MessageEvent} */ e) => pending.push(e.data);
+    scope.addEventListener("message", enqueue);
+    try {
+      const url = new URL(scope.location.href);
+      await load(modelFile(url.searchParams.get("model"), url.href));
+    } catch (err) {
+      scope.postMessage(frame({ k: "fatal", s: toStatus(err) }));
+      return;
+    } finally {
+      scope.removeEventListener("message", enqueue);
+    }
+    for (const data of pending) scope.dispatchEvent(new MessageEvent("message", { data }));
   }
   const raf = (/** @type {() => void} */ fn) => typeof root.requestAnimationFrame === "function" ? root.requestAnimationFrame(fn) : setTimeout(fn, 16);
   const caf = (/** @type {any} */ h) => typeof root.cancelAnimationFrame === "function" ? root.cancelAnimationFrame(h) : clearTimeout(h);
@@ -2457,6 +2454,7 @@
     if (!doc?.createElement) return Promise.reject(fail("UNAVAILABLE", "knobs() requires a document"));
     knobsLoading = new Promise((ok, no) => {
       const s = doc.createElement("script");
+      s.type = "module";
       s.src = new URL("knobs.js", SELF_URL || root.location?.href).href;
       s.async = true;
       s.onload = () => (root.CracktroKnobs ? ok(root.CracktroKnobs) : no(fail("UNAVAILABLE", "knobs.js did not define CracktroKnobs")));
@@ -2469,7 +2467,7 @@
 
   /** Snapshot of every live simulator for diagnostics: status, logical position, deck slide/step and statistics. */
   function diagnostics() {
-    const deck = root.CracktroDeck?.deck?.();
+    const deck = root.window?.CracktroDeck?.deck?.();
     const at = deck?.state?.();
     return {
       instrumented: instrumented(),
@@ -2494,7 +2492,7 @@
   async function goto(locator) {
     const [addr, pos] = String(locator).split("@");
     const slideId = addr.split("/")[0];
-    const deck = root.CracktroDeck?.deck?.();
+    const deck = root.window?.CracktroDeck?.deck?.();
     if (deck) {
       const index = deck.list().findIndex((/** @type {any} */ s) => s.id === slideId);
       if (index < 0) throw fail("NOT_FOUND", `no slide ${slideId}`);
@@ -2514,7 +2512,8 @@
   }
 
   const G = /** @type {any} */ (root);
-  if (typeof G.WorkerGlobalScope === "function" && root instanceof G.WorkerGlobalScope && String(G.name || "").startsWith(WORKER_PREFIX)) workerBoot(root);
+  if (typeof G.WorkerGlobalScope === "function" && root instanceof G.WorkerGlobalScope &&
+      SELF_URL === G.location.href && String(G.name || "").startsWith(WORKER_PREFIX)) workerBoot(root);
 
   function statisticalOptions(engine, config) {
     const file = engine === "monteCarlo" ? "monte-carlo.js" : `${engine}.js`;
@@ -2549,6 +2548,9 @@
       model: SELF_URL ? new URL("dynamics.js", SELF_URL).href : "dynamics.js", config,
     }),
     monteCarlo: (/** @type {CracktroDeck.Sim.MonteCarloConfig} */ config) => statisticalOptions("monteCarlo", config),
+    variational: (/** @type {CracktroDeck.Sim.VariationalConfig} */ config) => ({
+      model: SELF_URL ? new URL("variational.js", SELF_URL).href : "variational.js", config,
+    }),
     pde1d: (/** @type {CracktroDeck.Sim.Pde1dConfig} */ config) => ({
       model: SELF_URL ? new URL("pde1d.js", SELF_URL).href : "pde1d.js", config,
     }),
@@ -2556,4 +2558,7 @@
     instrument: (/** @type {boolean} */ on = true) => { instrumentAll = !!on; return instrumentAll; },
     _internal: { modelFile, workerBoot, yieldTask },
   };
-});
+})(globalThis);
+
+globalThis.CracktroSim = CracktroSim;
+export default CracktroSim;
