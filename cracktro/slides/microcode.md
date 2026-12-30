@@ -64,11 +64,11 @@ devices: direct-labels, annotation, highlight
 
 #### Rank
 
-total: 84.8
-scores: thesis 3, arc 3, focus 2, encoding 3, evidence 2, voice 2, memorability 2
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
 fingerprint: d31acda3f8a2
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The smile tile matches the badge pixel for pixel, but the test count competes with the rule and the narration calls a change of both trigger and face a one-tile swap.
-fix: Outcome loop — “Program a shake to make the badge smile”: highlight the firing WHEN and matching DO, keep the smile constant when swapping triggers and move test counts to evidence.
-
+ranked: 2026-12-30
+why: WHEN/DO tiles and the simulated consequence make program semantics visible at a glance.
+fix: Use the live-rule bench interaction with one clear trigger-to-response chain if more rules are added.

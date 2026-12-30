@@ -44,11 +44,11 @@ devices: highlight, annotation
 
 #### Rank
 
-total: 73.7
-scores: thesis 2, arc 3, focus 2, encoding 2, evidence -, voice 3, memorability 1
-fingerprint: 8c945de1d21a
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
+fingerprint: 0041d0d142a7
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The interlude earns its pause: the host turns delight into a question about protecting other apps. But the held frame replaces all four worlds with generic CHECK/OK labels on an empty grid.
-fix: Use semantic zoom in reverse: pull back to show a firefly crossing the checkpoint into a badge where the story, editor and poet remain visible. Title: “Bring one world onto the badge without disturbing the others.”
-
+ranked: 2026-12-30
+why: The stark title and small LCD make the scale contrast memorable without extra decoration.
+fix: Use a semantic zoom from the badge-sized world to the larger app possibilities if the fade-out holds need more motion.

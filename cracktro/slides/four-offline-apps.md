@@ -71,11 +71,11 @@ devices: direct-labels, annotation
 
 #### Rank
 
-total: 79
-scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 3, memorability 1
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
 fingerprint: dfdf6eb8b2c8
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The venue Wi-Fi question lands, but four near-identical spec cards and blank launcher icons bury the one app that talks to its neighbors.
-fix: Flow diagram — “All four run offline; only one talks to nearby badges”: draw four distinct cartridges entering one badge and a single dotted BLE link leaving Quantum Diffusion for a second badge.
-
+ranked: 2026-12-30
+why: The launcher, wires and app facts make the offline architecture easy to compare.
+fix: Use the flow-diagram technique as a tighter mechanism map if the board begins to read as a catalogue.

@@ -68,6 +68,10 @@ check the "not Badger data" flag appears on the quoted scenes.
 {
   "id": "factory-mindset",
   "heading": "A PR story told in 15 scenes",
+  "spatial": {
+    "candidate": false,
+    "reason": "The audience needs exact scene order and timing; perspective would make the timeline harder to compare."
+  },
   "kicker": "Factory Mindset",
   "workflows": [
     "factory_mindset"

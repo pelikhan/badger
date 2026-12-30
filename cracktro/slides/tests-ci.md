@@ -71,11 +71,11 @@ continuity: keeps the customs crossing from #app-contract, now as a host-side co
 
 #### Rank
 
-total: 75.8
-scores: thesis 3, arc 3, focus 1, encoding 2, evidence 3, voice 2, memorability 1
+total: 97
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 2
 fingerprint: d32375593485
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The proportional test bar works, but five setup cards, the bar and five result chips compete while the untouched badge sits in a corner.
-fix: Juxtaposition — “Five runs passed without touching a badge”: end the segmented test conveyor at a visible gap before an unplugged badge; move setup details into evidence.
-
+ranked: 2026-12-30
+why: The workflow stages and test count give a clear before-and-after understanding of every push.
+fix: Use a host-side conveyor that lights each app as it passes tests to keep the mechanism moving.

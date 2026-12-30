@@ -51,11 +51,11 @@ devices: annotation, highlight, direct-labels, evidence-drill
 
 #### Rank
 
-total: 75.8
-scores: thesis 2, arc 3, focus 2, encoding 2, evidence 2, voice 3, memorability 2
+total: 95.5
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 3
 fingerprint: 2f8a53652d70
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The path back up to human eject makes the handoff clear, but “all” could mean CI tests and the successful still loses the narrated partial-copy risk.
-fix: Swimlane with a fork — “Check every folder before the first copy”: show a blocked gate before --write and a separate half-filled drive marked “no rollback” after it.
-
+ranked: 2026-12-30
+why: Disk Mode and the staged copy swimlane make the deploy gate unusually concrete and memorable.
+fix: Keep the human, volume and eject swimlanes; animate only the copy packet once all preflight checks pass.

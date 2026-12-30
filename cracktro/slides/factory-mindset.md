@@ -46,11 +46,11 @@ devices: annotation, direct-labels, highlight
 
 #### Rank
 
-total: 65.2
-scores: thesis 2, arc 2, focus 1, encoding 2, evidence 2, voice 3, memorability 2
+total: 92.4
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 2, voice 3, memorability 2
 fingerprint: b673de14728b
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The playable filmstrip makes the loop tangible, but the held frame returns to the broken laptop, hides the PR payoff and cuts off the HOME note behind the screen.
-fix: Playhead + highlight — “The badge replays a phone-to-PR story in 93 seconds”: enlarge the phone, agent and PR frames in sequence, hold on the PR and fit the HOME note beneath the controls.
-
+ranked: 2026-12-30
+why: The 15-scene timeline and recreated badge screen turn the app story into a measurable player.
+fix: Use a film-strip flip-book with longer holds if scene labels become too dense at 1280px.

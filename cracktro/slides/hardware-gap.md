@@ -60,11 +60,11 @@ devices: highlight, direct-labels, annotation, evidence-drill
 
 #### Rank
 
-total: 79
-scores: thesis 3, arc 3, focus 2, encoding 2, evidence 3, voice 2, memorability 1
+total: 97
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 2
 fingerprint: b98aaec6ad58
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The checklist omission is an actionable ending, but two conventional lists repeat three checks and separate the native kernel from its missing checklist slot.
-fix: Anomaly highlight — “Add Tiny Inference to the badge checklist”: show a four-slot checklist on the badge with the native-kernel tile hovering over the vacant fourth slot.
-
+ranked: 2026-12-30
+why: The host-versus-opening-night contrast states the remaining hardware uncertainty plainly.
+fix: Use the opening-night strike-out-column comparison and retain the single strongest badge-only check.

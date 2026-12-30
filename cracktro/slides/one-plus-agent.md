@@ -74,11 +74,11 @@ devices: pictograms, direct-labels, annotation
 
 #### Rank
 
-total: 78.8
-scores: thesis 3, arc 2, focus 2, encoding 3, evidence 2, voice 2, memorability 2
+total: 97
+scores: thesis 3, arc 3, focus 3, encoding 3, evidence 3, voice 3, memorability 2
 fingerprint: 9f202db2e499
+review: 174ca94f-de96-4c3c-9789-69e31ee3534c
 rubric: 3
-ranked: 2026-12-21
-why: The gap at #8 and robot under #12 distinguish status from authorship instantly; the two zeroes distract, and the counts don't establish review time.
-fix: Unit chart with direct labels — “Copilot wrote one of the eleven merged PRs”: annotate #12 and open #8 in place; move the empty trackers to notes.
-
+ranked: 2026-12-30
+why: The unit chart makes the 12-PR sample and open/merged state honest and visually immediate.
+fix: Use a unit-chart with hover evidence drills to preserve both state and author without a misleading scale.

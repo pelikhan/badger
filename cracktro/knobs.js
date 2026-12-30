@@ -12,11 +12,7 @@
  * descriptor hints (`inputs.rate.control`), sends edits through handle.input() and reflects snapshot.inputs back.
  * Loaded on demand by CracktroSim.knobs(). Types: CracktroDeck.Knobs in runtime.d.ts. Guide: simulator.md.
  */
-(function (root, factory) {
-  const api = factory(root);
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else /** @type {any} */ (root).CracktroKnobs = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (/** @type {any} */ root) {
+export function createKnobs(/** @type {any} */ root) {
   "use strict";
 
   const SVG = "http://www.w3.org/2000/svg";
@@ -755,4 +751,6 @@ html[data-scheme=light] .crk-panel{--crk-body:#eef1f4;--crk-edge:#d1d9e0;--crk-i
     /** Names of the built-in icons. */
     ICONS: Object.keys(ICONS),
   };
-});
+}
+
+export default globalThis.CracktroKnobs = createKnobs(globalThis);
